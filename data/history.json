@@ -1,0 +1,20 @@
+[
+  {
+    "date": "2026-12-18",
+    "type": "feat",
+    "title": "两位社员有了自己的主页",
+    "url": "/members/"
+  },
+  {
+    "date": "2026-12-18",
+    "type": "feat",
+    "title": "官网迁移到 Astro，接入 RSS 聚合",
+    "url": "/blog/rss/"
+  },
+  {
+    "date": "2026-12-12",
+    "type": "init",
+    "title": "第一版校园主题首页完成",
+    "url": ""
+  }
+]

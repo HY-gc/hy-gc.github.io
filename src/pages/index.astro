@@ -1,0 +1,63 @@
+---
+import BrandStrip from "../components/BrandStrip.astro";
+import Layout from "../components/Layout.astro";
+import { posts } from "../lib/site";
+---
+
+<Layout>
+  <div class="hero">
+    <div>
+      <h1>
+        HFYZ <br />
+        Git Club
+      </h1>
+      <div class="actions">
+        <a href="/about/#join" class="btn white">
+          加入我们
+        </a>
+        <a class="btn" href="/projects/">
+          查看项目 ↗
+        </a>
+      </div>
+    </div>
+    <figure id="git-light">
+      <img src="/git-light.webp" width="1440" height="1440" alt="白光勾勒的 Git 图标" />
+      <canvas
+        width="1440"
+        height="1440"
+        aria-hidden="true" hidden
+      ></canvas>
+    </figure>
+    <aside>
+      合肥一中 Git 社<p>青春没有撤销键，但 Git 有。</p>Keep coding, keep
+      curious.
+    </aside>
+  </div>
+  <BrandStrip />
+  <section slot="below">
+    <h2>最新文章</h2>
+    <div>
+      {posts.slice(0, 3).map((post) => (
+        <a class="entry" href={post.link}>
+          {post.title}
+          <span>↗</span>
+        </a>
+      ))}
+      <a class="more" href="/blog/">
+        全部博客 →
+      </a>
+    </div>
+  </section>
+  <section slot="below" id="about">
+    <h2>关于我们</h2>
+    <div id="join">
+      <p>一群高中生，和一些不切实际的想法。</p>
+      <a class="btn" href="/about/">
+        认识 Git 社 →
+      </a>
+    </div>
+  </section>
+</Layout>
+<script>
+  import "../lib/git-light";
+</script>

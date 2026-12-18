@@ -1,0 +1,17 @@
+---
+import type { people } from "../lib/site";
+interface Props {
+  person: (typeof people)[number];
+}
+const { person: m } = Astro.props;
+---
+
+<img src={m.avatar} alt="" width="104" height="104" />
+<style>
+  img {
+    border-radius: 50%;
+    width: var(--avatar, 76px);
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+</style>

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "greenroc",
+    "name": "GreenRoc",
+    "github": "GreenRoc114",
+    "avatar": "https://q1.qlogo.cn/g?b=qq&nk=3310149631&s=640",
+    "blog": "https://gr114.com/",
+    "siteLabel": "LookSky 博客",
+    "rss": "https://gr114.com/rss.xml",
+    "bio": "在 LookSky 写博客，记录折腾 Linux、设计和数码设备的日常。",
+    "interests": ["Linux", "摄影", "界面设计", "Synthwave"],
+    "accent": "#65baff",
+    "works": [
+      {
+        "name": "Omarchy 中文手册",
+        "description": "Omarchy 手册的非官方简体中文翻译。",
+        "url": "https://github.com/GreenRoc114/omarchy-cn"
+      },
+      {
+        "name": "从锤子到轻拟物",
+        "description": "从锤子手机聊到界面设计，回看拟物风格的起落。",
+        "url": "https://gr114.com/posts/smartisan-aesthetics/"
+      }
+    ]
+  },
+  {
+    "id": "xwdjjy",
+    "name": "小梧",
+    "github": "Xwdjjy",
+    "avatar": "https://avatars.githubusercontent.com/u/236313434?v=4&s=240",
+    "blog": "https://xwdjjy.github.io/",
+    "siteLabel": "小梧の个人网站",
+    "bio": "一个平平无奇幻想一夜暴富的小孩",
+    "interests": ["前端开发", "绘画", "阅读"],
+    "accent": "#c3a1ff",
+    "works": [
+      {
+        "name": "The Plain Page",
+        "description": "普兰主页，为 PCLⅡ 制作的自定义主页。",
+        "url": "https://github.com/Xwdjjy/The-Plain-Page"
+      },
+      {
+        "name": "小梧の个人网站",
+        "description": "用 HTML、CSS 和 JavaScript 搭建的个人空间，托管在 GitHub Pages。",
+        "url": "https://github.com/Xwdjjy/Xwdjjy.github.io"
+      }
+    ]
+  }
+]

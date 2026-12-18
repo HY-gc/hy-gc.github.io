@@ -1,0 +1,560 @@
+---
+import Layout from "../components/Layout.astro";
+import { people, posts, projects } from "../lib/site";
+import history from "../../data/history.json";
+const stats = [
+  [people.length, "公开成员"],
+  [projects.length, "公开仓库"],
+  [posts.length, "收录文章"],
+  ["∞", "没做完的点子"],
+];
+const faq = [
+  ["只会写 Hello World，可以来吗？", "当然。还没跑通的话，把报错也带来。"],
+  [
+    "没有自己的博客怎么办？",
+    "照样可以参加。你可以试用项目、画图标、改文档，或者分享最近学会的小技巧。",
+  ],
+  ["你们平时用什么语言？", "中文。遇到报错，偶尔也得读几行英语。"],
+  [
+    "你们是学校官方社团吗？",
+    "我们是学生自发组织的独立技术社区，与学校及教育集团没有隶属或合作关系。",
+  ],
+  [
+    "Tab 还是 Space？",
+    "这个问题已被管理员关闭。请先看看项目里的 .editorconfig。",
+  ],
+];
+const rows = Array.from({ length: 29 }, (_, i) =>
+  Array.from({ length: 57 }, (_, j) => {
+    const x = (j - 28) / 2,
+      y = i - 14;
+    if (Math.abs(x) + Math.abs(y) > 14) return " ";
+    if (
+      Math.hypot(x + 1, y + 4) < 2.1 ||
+      Math.hypot(x + 1, y - 5) < 2.1 ||
+      Math.hypot(x - 5, y - 2) < 2.1 ||
+      (Math.abs(y - x + 3) < 1.3 && x < 5) ||
+      (Math.abs(x + 1) < 1 && y > -4 && y < 5)
+    )
+      return " ";
+    return "git+*#"[Math.abs(j * 7 + i * 13 + i * j) % 6];
+  }).join(""),
+);
+---
+
+<Layout title="关于我们">
+  <div class="lead">
+    <div>
+      <div class="eyebrow">HY-gc &nbsp; / &nbsp; 关于我们</div>
+      <h1>
+        一群高中生，
+        <br />
+        <span>和一些不切实际的想法。</span>
+      </h1>
+      <div class="jump">
+        <a class="btn white" href="#join">
+          加入我们 ↓
+        </a>
+        <a href="#log">社团动态 ↓</a>
+      </div>
+    </div>
+    <pre
+      aria-hidden="true"
+      class="ascii"
+      data-pagefind-ignore
+    >{rows.join('\n')}</pre>
+  </div>
+  <div class="numbers">
+    {stats.map(([v, k]) => (
+      <div>
+        <strong>{v}</strong>
+        {k}
+      </div>
+    ))}
+  </div>
+  <div class="part">
+    <h2>放学后，我们在做什么？</h2>
+    <div class="play">
+      <a href="/projects/">
+        <span>开源项目 ↗</span>
+        <p>写点能解决问题的小工具。偶尔也会创造几个新问题。</p>
+        <svg viewBox="0 0 320 80" aria-hidden="true">
+          <path d="M0 56H320 M55 56C90 56 76 18 112 18H202C235 18 222 56 260 56" />
+          {[
+            [55, 56],
+            [112, 18],
+            [156, 56],
+            [202, 18],
+            [260, 56],
+          ].map(([cx, cy]) => (
+            <circle cx={cx} cy={cy} r="5" />
+          ))}
+        </svg>
+      </a>
+      <a href="/blog/">
+        <span>社员博客 ↗</span>
+        <p>把花了三小时才弄明白的事，写给下一个碰到它的人。</p>
+        <div class="terminal">
+          $ ls posts/
+          <br />
+          {posts.length} 篇文章 &nbsp;<b>▮</b>
+        </div>
+      </a>
+      <a href="/blog/rss/">
+        <span>订阅聚合 ↗</span>
+        <p>你在自己的博客写文章，Git 社用 RSS 收录。看看怎么接入。</p>
+        <img class="experiment" src="/git.svg" alt="" />
+      </a>
+    </div>
+  </div>
+  <div class="part">
+    <h2>写代码的人</h2>
+    <div class="cards">
+      {people.map((m) => (
+        <a href={"/members/" + m.id + "/"} style={{ "--accent": m.accent }}>
+          <img width="54" height="54" src={m.avatar} alt="" />
+          <strong>{m.name} ↗</strong>
+          <p>{m.interests.join(" · ")}</p>
+        </a>
+      ))}
+      <a class="vacant" href="#join">
+        <span>＋</span>下一张名片，留给你。
+      </a>
+    </div>
+  </div>
+  <div class="part split" id="log">
+    <div>
+      <h2>社团动态</h2>
+      <code>git log</code>
+    </div>
+    <ol>
+      {history.map((item, i) => (
+        <li>
+          <time>{item.date}</time> <code>{item.type}</code>
+          {!i && <small>HEAD</small>}
+          {item.url ? (
+            <a href={item.url}>{item.title} ↗</a>
+          ) : (
+            <span>{item.title}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="part split">
+    <h2>常见问题</h2>
+    <div>
+      {faq.map(([q, a]) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <div id="join">
+    <div class="gridart" aria-hidden="true">
+      {Array.from({ length: 240 }, (_, i) => (
+        <i
+          style={{
+            opacity: ((i * 37 + i * i * 3) % 97) / 100,
+            animationDelay: -(i % 13) * 0.4 + "s",
+          }}
+        />
+      ))}
+    </div>
+    <div class="eyebrow">Your first commit</div>
+    <h2>下一次提交，由你来完成。</h2>
+    <p>
+      在合肥一中读书？直接找社员聊聊。
+      <br />
+      也欢迎到 GitHub 提 Issue，或发起你的第一个 PR。
+    </p>
+    <div class="jump">
+      <a class="btn white" href="/members/">
+        认识社员 →
+      </a>
+      <a class="btn" href="https://github.com/HY-gc">
+        GitHub ↗
+      </a>
+    </div>
+  </div>
+</Layout>
+<style>
+  .lead,
+  .split {
+    display: grid;
+    grid-template-columns: 62% 38%;
+    align-items: center;
+  }
+  .lead {
+    padding-bottom: clamp(50px, 8vw, 98px);
+  }
+  .eyebrow,
+  code,
+  small {
+    color: #909eae;
+    font: 14px monospace;
+  }
+  h1 {
+    font-size: clamp(28px, 4vw, 49px);
+    line-height: 1.4;
+    margin: 24px 0 34px;
+  }
+  h1 span {
+    color: #aaa;
+  }
+  .jump {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+  .jump a:not(.btn) {
+    color: #bbb;
+  }
+  .ascii {
+    justify-self: center;
+    font: clamp(7px, 1vw, 10px)/1 monospace;
+    background: linear-gradient(120deg, #495260, #fff, #778090, #fff, #46556a);
+    background-size: 260%;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px #abc5ff47);
+    animation: shimmer 8s ease infinite alternate;
+    user-select: none;
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 100%;
+    }
+  }
+  .numbers {
+    border-top: 1px solid #262626;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 60px 0;
+    text-align: center;
+    color: #999;
+  }
+  .numbers div + div {
+    border-left: 1px solid #272727;
+  }
+  .numbers strong {
+    display: block;
+    font: 450 44px/1.4 Geist;
+    color: white;
+  }
+  .part {
+    border-top: 1px solid #262626;
+    padding: 64px 0;
+    scroll-margin: 12px;
+  }
+  h2 {
+    font-size: clamp(24px, 3vw, 32px);
+    margin-bottom: 26px;
+  }
+  .play,
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .play a,
+  .cards a {
+    padding: 24px;
+    background: #0a0a0a;
+    border: 1px solid #262626;
+    border-radius: 16px;
+    transition: border-color 0.25s;
+    overflow: hidden;
+  }
+  .play a:hover,
+  .cards a:hover {
+    border-color: #666;
+  }
+  .play span,
+  .cards strong {
+    font-size: 19px;
+    font-weight: 500;
+  }
+  p {
+    line-height: 1.85;
+    color: #aaa;
+    margin: 10px 0 0;
+  }
+  .play svg,
+  .terminal,
+  .experiment {
+    margin: 28px auto 0;
+    height: 64px;
+  }
+  .play svg {
+    width: 100%;
+    stroke: #7894bd;
+    fill: #111;
+  }
+  .play circle {
+    stroke: white;
+  }
+  .terminal {
+    font: 15px/2 monospace;
+    color: #abc7ee;
+  }
+  .terminal b {
+    animation: pulse 1s infinite alternate;
+  }
+  .experiment {
+    filter: drop-shadow(0 0 12px #ffffff66);
+    transition: transform 0.4s;
+  }
+  .play a:hover .experiment {
+    transform: rotate(12deg);
+  }
+  .cards a {
+    background:
+      radial-gradient(
+        ellipse at 10% -40%,
+        color-mix(in srgb, var(--accent, #999) 25%, transparent),
+        transparent 72%
+      ),
+      #090909;
+  }
+  .cards img {
+    border-radius: 50%;
+    margin-bottom: 18px;
+  }
+  .cards p {
+    font-size: 13px;
+  }
+  .cards .vacant {
+    display: grid;
+    align-content: center;
+    text-align: center;
+    border-style: dashed;
+    background: none;
+    color: #aaa;
+  }
+  .vacant span {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+  .split {
+    grid-template-columns: 36% 64%;
+    align-items: start;
+  }
+  .split h2 {
+    margin-bottom: 6px;
+  }
+  li {
+    position: relative;
+    padding: 0 0 36px 30px;
+    margin-left: 7px;
+  }
+  li:not(:last-child):before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    height: 100%;
+    width: 1px;
+    background: #3b414a;
+    transform-origin: top;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  li:after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: -5px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid #aaa;
+    border-radius: 50%;
+    background: black;
+  }
+  li:first-child:after {
+    background: #64aeff;
+    border-color: #64aeff;
+    box-shadow: 0 0 12px #488ad6;
+  }
+  li span,
+  li a {
+    display: block;
+    margin-top: 6px;
+    font-size: 18px;
+  }
+  li a:hover {
+    color: #82bcff;
+  }
+  li code,
+  small {
+    margin-left: 12px;
+  }
+  small {
+    color: #79bbff;
+  }
+  details {
+    border-bottom: 1px solid #242424;
+    padding: 18px 0;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    cursor: pointer;
+    font-size: 17px;
+  }
+  summary::before {
+    display: none;
+  }
+  summary::after {
+    content: "+";
+    color: #aaa;
+    font: 22px monospace;
+  }
+  details[open] summary::after {
+    content: "−";
+  }
+  #join {
+    position: relative;
+    isolation: isolate;
+    text-align: center;
+    padding: 100px 0 48px;
+    border-top: 1px solid #222;
+  }
+  #join h2 {
+    margin: 20px 0;
+    font-size: clamp(26px, 4vw, 44px);
+  }
+  #join .jump {
+    justify-content: center;
+    margin-top: 32px;
+  }
+  .gridart {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(30, 1fr);
+    gap: 5px;
+    z-index: -1;
+    mask-image: linear-gradient(
+      90deg,
+      #000,
+      transparent 35%,
+      transparent 65%,
+      #000
+    );
+    align-content: center;
+    overflow: hidden;
+  }
+  .gridart i {
+    background: #202935;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    animation: pulse 4s alternate infinite;
+  }
+  @keyframes pulse {
+    to {
+      opacity: 0.12;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      li:before {
+        animation: grow linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+      }
+      @keyframes grow {
+        from {
+          transform: scaleY(0);
+        }
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ascii,
+    .gridart i,
+    .terminal b {
+      animation: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .lead,
+    .split {
+      display: block;
+    }
+    .ascii {
+      font-size: clamp(6px, 1.6vw, 9px);
+      width: fit-content;
+      margin: 40px auto 0;
+    }
+    h1 {
+      font-size: clamp(26px, 6.4vw, 38px);
+    }
+    .play,
+    .cards,
+    .numbers {
+      grid-template-columns: 1fr 1fr;
+    }
+    .numbers {
+      gap: 18px 0;
+      padding: 36px 0;
+    }
+    .numbers strong {
+      font-size: 32px;
+    }
+    .numbers div:nth-child(3) {
+      border: none;
+    }
+    .part {
+      padding: 42px 0;
+    }
+    ol {
+      margin-top: 24px;
+    }
+    .gridart {
+      grid-template-columns: repeat(16, 1fr);
+    }
+  }
+  @media (max-width: 580px) {
+    .play,
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .jump {
+      gap: 14px;
+    }
+    .cards .vacant {
+      padding: 18px;
+    }
+    .vacant span {
+      margin: 0;
+    }
+  }
+</style>
+<script>
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const counter = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        counter.unobserve(target);
+        const total = Number(target.textContent);
+        if (!Number.isFinite(total)) continue;
+        const start = performance.now();
+        function update(now: number) {
+          const t = Math.min(1, Math.max(0, (now - start) / 650));
+          target.textContent = String(Math.round(total * (1 - (1 - t) ** 3)));
+          if (t < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+      }
+    });
+    document
+      .querySelectorAll(".numbers strong")
+      .forEach((el) => counter.observe(el));
+  }
+</script>

@@ -1,0 +1,152 @@
+---
+const brands = [
+  ["github", "GitHub"],
+  ["google", "Google"],
+  ["openai", "OpenAI"],
+  ["microsoft", "Microsoft"],
+  ["vercel", "Vercel"],
+  ["cloudflare", "Cloudflare"],
+  ["astro", "Astro"],
+  ["react", "React"],
+  ["typescript", "TypeScript"],
+  ["tailwindcss", "Tailwind CSS"],
+  ["nodedotjs", "Node.js"],
+  ["linux", "Linux"],
+  ["git", "Git"],
+  ["obsidian", "Obsidian"],
+];
+---
+
+<div class="brands">
+  <button type="button" class="toggle" aria-label="暂停图标滚动">
+    我们使用过
+  </button>
+  <div class="window">
+    <div class="track">
+      {[0, 1].map((i) => (
+        <div class="group" aria-hidden={i === 1 ? "true" : undefined}>
+          {brands.map(([icon, label]) => (
+            <span>
+              <img
+                src={"/brands/" + icon + ".svg"}
+                alt=""
+                width="24"
+                height="24"
+              />
+              {label}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+<script>
+  const toggle = document.querySelector(".toggle")!;
+  toggle.addEventListener("click", () => {
+    const paused = toggle.parentElement!.classList.toggle("paused");
+    toggle.setAttribute("aria-label", paused ? "继续图标滚动" : "暂停图标滚动");
+  });
+</script>
+<style>
+  .brands {
+    text-align: center;
+    height: 124px;
+    flex: none;
+    padding-top: 8px;
+  }
+  .toggle {
+    position: relative;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: #999;
+    margin-bottom: 19px;
+  }
+  .toggle::after {
+    content: "Ⅱ";
+    position: absolute;
+    left: 110%;
+    opacity: 0;
+  }
+  .toggle:hover::after,
+  .toggle:focus-visible::after,
+  .paused .toggle::after {
+    opacity: 1;
+  }
+  .paused .toggle::after {
+    content: "▶";
+  }
+  .window {
+    overflow: hidden;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 7%,
+      #000 93%,
+      transparent
+    );
+  }
+  .track,
+  .group,
+  span {
+    display: flex;
+    align-items: center;
+    width: max-content;
+  }
+  .track {
+    animation: travel 54s linear infinite;
+  }
+  .group {
+    justify-content: space-around;
+    min-width: 1500px;
+  }
+  span {
+    white-space: nowrap;
+    gap: 0.36em;
+    padding: 4px clamp(23px, 2.7vw, 48px);
+    font-size: clamp(18px, 1.55vw, 25px);
+    font-weight: 610;
+    letter-spacing: -0.04em;
+    color: #ddd;
+  }
+  img {
+    width: 1.17em;
+    height: 1.17em;
+    filter: invert(1);
+    opacity: 0.9;
+  }
+  @keyframes travel {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .paused .track,
+  .window:hover .track {
+    animation-play-state: paused;
+  }
+  @media (max-width: 760px) {
+    .brands {
+      height: 110px;
+    }
+    span {
+      padding-inline: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+    .window {
+      overflow-x: auto;
+    }
+    .group[aria-hidden="true"] {
+      display: none;
+    }
+    .toggle {
+      pointer-events: none;
+    }
+    .toggle::after {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import Layout from "../../components/Layout.astro";
+import notes from "../../../data/notes.json";
+import config from "../../../data/giscus.json";
+import Giscus from "@giscus/react";
+export function getStaticPaths() {
+  return notes.map((note) => ({
+    params: { slug: note.slug },
+    props: { note },
+  }));
+}
+const { note } = Astro.props;
+---
+
+<Layout title={note.title}>
+  <article class="reading">
+    <a href="/blog/">← 社员博客</a>
+    <h1>{note.title}</h1>
+    <small>
+      HY-gc　 ·　 {note.date}　 ·　 {note.tag}
+    </small>
+    {note.body.map((p) => (
+      <p>{p}</p>
+    ))}
+    {config.repoId && config.categoryId && (
+      <Giscus
+        client:only="react"
+        repo={config.repo as `${string}/${string}`}
+        repoId={config.repoId}
+        category={config.category}
+        categoryId={config.categoryId}
+        mapping="pathname"
+        strict="1"
+        reactionsEnabled="1"
+        theme="dark"
+        lang="zh-CN"
+        loading="lazy"
+      />
+    )}
+  </article>
+</Layout>

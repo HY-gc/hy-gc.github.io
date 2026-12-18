@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.env*
+.cache/
+# Historical design previews stay on disk
+/*.png
+/*.jpg
+/campus.html
+/studio.html
+
+# Original local standalone preview
+/index.html
+/brands/
+/geist.woff2
+/Geist-LICENSE.txt

@@ -1,0 +1,155 @@
+---
+import Layout from "../../components/Layout.astro";
+import Portrait from "../../components/Portrait.astro";
+import { people, posts } from "../../lib/site";
+export function getStaticPaths() {
+  return people.map((person) => ({
+    params: { id: person.id },
+    props: { person },
+  }));
+}
+const { person: m } = Astro.props;
+const articles = posts.filter((p) => p.author === m.id);
+---
+
+<Layout title={m.name}>
+  <a class="back" href="/members/">
+    ← 社团成员
+  </a>
+  <div class="cover">
+    <Portrait person={m} />
+  </div>
+  <div class="identity">
+    <h1>{m.name}</h1>
+    {m.github && <a href={"https://github.com/" + m.github}>@{m.github} ↗</a>}
+  </div>
+  {m.bio && <p>{m.bio}</p>}
+  <div class="interests">
+    {m.interests.map((i) => (
+      <span>{i}</span>
+    ))}
+  </div>
+  <div class="links">
+    <a class="btn white" href={m.blog}>
+      {m.siteLabel} ↗
+    </a>
+    {m.rss && (
+      <a class="btn" href={m.rss}>
+        RSS ↗
+      </a>
+    )}
+    {m.links.map((link) => (
+      <a class="btn" href={link.url}>
+        {link.label} ↗
+      </a>
+    ))}
+  </div>
+  {m.works.length > 0 && (
+    <>
+      <h2>精选作品</h2>
+      <div class="works">
+        {m.works.map((w) => (
+          <a href={w.url}>
+            <strong>{w.name} ↗</strong>
+            <p>{w.description}</p>
+          </a>
+        ))}
+      </div>
+    </>
+  )}
+  {articles.length > 0 && (
+    <>
+      <h2>
+        文章 <small>{articles.length}</small>
+      </h2>
+      {articles.map((p) => (
+        <a class="entry" href={p.link}>
+          <time>{p.date.slice(0, 10)}</time>
+          {p.title}
+          <span>↗</span>
+        </a>
+      ))}
+    </>
+  )}
+</Layout>
+<style>
+  .cover {
+    --avatar: 104px;
+    margin: 32px 0 18px;
+  }
+  .back,
+  .identity a,
+  small {
+    color: #aaa;
+  }
+  .identity,
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .identity h1 {
+    font-size: 38px;
+  }
+  p {
+    font-size: 16px;
+    color: #bbb;
+    line-height: 1.8;
+    margin: 15px 0;
+  }
+  .links {
+    margin-top: 24px;
+    gap: 10px;
+  }
+  h2 {
+    margin: 54px 0 20px;
+    font-size: 24px;
+  }
+  .works {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .works a {
+    padding: 22px;
+    border-radius: 14px;
+    background: #090909;
+    border: 1px solid #252525;
+  }
+  .works a:hover {
+    border-color: #666;
+  }
+  .works p {
+    font-size: 15px;
+    margin: 8px 0 0;
+  }
+  strong {
+    font-size: 18px;
+    font-weight: 550;
+  }
+  .entry {
+    justify-content: flex-start;
+    font-size: 16px;
+  }
+  .entry span {
+    margin-left: auto;
+  }
+  time {
+    flex: none;
+  }
+  @media (max-width: 600px) {
+    time {
+      width: 100%;
+    }
+    .entry {
+      display: block;
+    }
+    .entry time {
+      display: block;
+    }
+    .entry span {
+      padding-left: 6px;
+    }
+  }
+</style>

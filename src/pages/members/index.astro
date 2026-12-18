@@ -1,0 +1,74 @@
+---
+import Layout from "../../components/Layout.astro";
+import Portrait from "../../components/Portrait.astro";
+import { people } from "../../lib/site";
+---
+
+<Layout title="成员">
+  <h1>社团成员</h1>
+  <p class="intro">认识一下，屏幕另一边写代码的人。</p>
+  <div class="directory">
+    {people.map((m) => (
+      <a class="card" href={"/members/" + m.id + "/"}>
+        <Portrait person={m} />
+        <div class="info">
+          <h2>
+            {m.name}
+            <span>↗</span>
+          </h2>
+          {m.github && <small>@{m.github}</small>}
+          <p>{m.bio}</p>
+          <div class="interests">
+            {m.interests.map((i) => (
+              <span>{i}</span>
+            ))}
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+</Layout>
+<style>
+  .directory {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 24px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #272727;
+    background: #080808;
+    padding: 24px;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover {
+    border-color: #666;
+  }
+  .info {
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  h2 {
+    font-size: 26px;
+    display: flex;
+    justify-content: space-between;
+  }
+  small,
+  h2 span {
+    color: #999;
+    font-size: 15px;
+  }
+  p {
+    color: #bbb;
+    line-height: 1.8;
+    margin: 18px 0 24px;
+  }
+  .interests {
+    margin-top: auto;
+  }
+</style>

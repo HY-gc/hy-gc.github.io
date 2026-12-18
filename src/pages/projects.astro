@@ -1,0 +1,23 @@
+---
+import Layout from "../components/Layout.astro";
+import { projects } from "../lib/site";
+---
+
+<Layout title="开源项目">
+  <h1>开源项目</h1>
+  <p class="intro">从第一次提交开始。</p>
+  {projects.map((p) => (
+    <a class="entry" href={"https://github.com/HY-gc/" + p.name}>
+      <div>
+        {p.name} ↗
+        <p class="text-base text-neutral-400">
+          {p.description ||
+            (p.name === "hy-gc.github.io" ? "合肥一中 Git 社官网" : "")}
+        </p>
+      </div>
+      <small>
+        {p.language}　☆ {p.stars}
+      </small>
+    </a>
+  ))}
+</Layout>
