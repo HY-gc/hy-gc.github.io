@@ -51,11 +51,11 @@ const Wrapper = title ? "div" : "header";
     <title>{title?title+' · ':''}HFYZ Git Club · 合肥一中 Git 社</title>
   </head>
   <body>
-    <Wrapper>
+    <div class="topbar">
       <nav aria-label="主导航">
         <a class="logo" href="/">
           <img src="/identity/hy-gc-ember.svg" width="26" height="26" alt="" />
-          HY-gc
+          <span>HY-gc</span>
         </a>
         <div class="nav-links">
           {links.map(([href, label]) => (
@@ -102,6 +102,8 @@ const Wrapper = title ? "div" : "header";
           </div>
         </details>
       </nav>
+    </div>
+    <Wrapper>
       {title ? (
         <main data-pagefind-body>
           <slot />
@@ -119,6 +121,16 @@ const Wrapper = title ? "div" : "header";
     <script>
       if (/Mac|iPhone|iPad/.test(navigator.userAgent))
         document.querySelector("#search kbd")!.textContent = "⌘ K";
+      const bar = document.querySelector<HTMLElement>(".topbar")!;
+      const updateBar = () => {
+        // Keep a little travel between states to avoid flicker near the top.
+        if (window.scrollY > 32) bar.classList.add("compact");
+        else if (window.scrollY <= 4) bar.classList.remove("compact");
+      };
+      updateBar();
+      window.addEventListener("scroll", updateBar, { passive: true });
+      window.addEventListener("pageshow", updateBar);
+
       const menu = document.querySelector("details")!;
       document.addEventListener("click", (e) => {
         if (!(e.target as HTMLElement).closest("summary")) menu.open = false;
