@@ -17,7 +17,7 @@ const { html, headings } = renderMarkdown(note.body);
 const author = authors.find((a) => a.id === note.author)!;
 ---
 
-<Layout title={note.title} description={note.summary} image={note.cover}>
+<Layout type="article" title={note.title} description={note.summary} image={note.cover}>
   <div class="progress" aria-hidden="true"></div>
   <article class="reading">
     <a href="/blog/">← 社员博客</a>

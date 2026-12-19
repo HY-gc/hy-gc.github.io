@@ -1,0 +1,480 @@
+---
+import { authors, people, posts, projects } from "../lib/site";
+const shortcuts = [
+  [
+    "开源项目",
+    "/projects/",
+    "M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z",
+  ],
+  ["社员博客", "/blog/", "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"],
+  [
+    "社团成员",
+    "/members/",
+    "M15 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7m0 3q4 1 4 6",
+  ],
+  ["社团活动", "/activity/", "M2 12h5l3-9 4 18 3-9h5"],
+  ["Tab vs Space 投票", "/vote/", "M4 20v-8m8 8V4m8 16V9"],
+  [
+    "关于我们",
+    "/about/",
+    "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5m0-4v.2",
+  ],
+];
+const catalog = [
+  ...shortcuts.map(([title, url]) => ({
+    title,
+    url,
+    kind: "页面",
+    detail: url,
+  })),
+  ...people.map((m) => ({
+    title: m.name,
+    url: `/members/${m.id}/`,
+    kind: "成员",
+    detail: [m.github && "@" + m.github, m.bio, ...m.interests]
+      .filter(Boolean)
+      .join(" · "),
+  })),
+  ...projects.map((p) => ({
+    title: p.name,
+    url: "https://github.com/HY-gc/" + p.name,
+    kind: "项目",
+    detail: [p.description, p.language, "GitHub"].filter(Boolean).join(" · "),
+  })),
+  ...posts.map((p) => ({
+    title: p.title,
+    url: p.link,
+    kind: "文章",
+    detail: [authors.find((a) => a.id === p.author)?.name, p.tag, p.summary]
+      .filter(Boolean)
+      .join(" · "),
+  })),
+];
+---
+
+<dialog aria-label="全站搜索" id="palette" data-pagefind-ignore>
+  <div class="query">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="7.5" />
+      <path d="m16 16 5 5" />
+    </svg>
+    <input
+      type="search"
+      aria-label="搜索文章、项目、成员"
+      placeholder="搜索文章、项目、成员…"
+      autofocus
+      autocomplete="off"
+      role="combobox"
+      aria-controls="matches"
+      aria-expanded="true"
+      aria-autocomplete="list"
+    />
+    <button aria-label="关闭搜索">
+      <kbd>Esc</kbd>
+      <span>取消</span>
+    </button>
+  </div>
+  <div class="caption" role="status">
+    快速跳转
+  </div>
+  <div
+    id="matches"
+    role="listbox"
+    aria-label="搜索结果"
+    data-catalog={JSON.stringify(catalog)}
+  >
+    {shortcuts.map(([title, url, path]) => (
+      <a href={url} role="option" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={path} />
+        </svg>
+        <strong>{title}</strong>
+        <code>{url}</code>
+      </a>
+    ))}
+  </div>
+  <div class="hint">
+    <img src="/identity/hy-gc-ember.svg" alt="" width="16" height="16" /> HY-gc
+    <span>
+      <kbd>↑</kbd>
+      <kbd>↓</kbd> 选择
+    </span>
+    <span>
+      <kbd>↵</kbd> 打开
+    </span>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#palette")!;
+  const input = dialog.querySelector("input")!;
+  const list = dialog.querySelector<HTMLElement>("#matches")!;
+  const caption = dialog.querySelector<HTMLElement>(".caption")!;
+  const shortcuts = Array.from(list.querySelectorAll("a"));
+  type Hit = { title: string; url: string; detail: string; kind: string };
+  const catalog: Hit[] = JSON.parse(list.dataset.catalog!);
+  let rows = shortcuts,
+    selected = -1,
+    timer: number,
+    revision = 0;
+
+  function select(index: number, scroll = false) {
+    rows[selected]?.setAttribute("aria-selected", "false");
+    selected = index;
+    const row = rows[index];
+    if (!row) return input.removeAttribute("aria-activedescendant");
+    row.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", row.id);
+    if (scroll) row.scrollIntoView({ block: "nearest" });
+  }
+  function show(items: HTMLAnchorElement[], label: string) {
+    caption.textContent = label;
+    rows = [];
+    list.replaceChildren();
+    appendRows(items);
+    list.scrollTop = 0;
+    select(rows.length ? 0 : -1);
+  }
+  function appendRows(items: HTMLAnchorElement[]) {
+    items.forEach((row) => {
+      const i = rows.length;
+      rows.push(row);
+      row.id = "match-" + i;
+      row.setAttribute("aria-selected", "false");
+      row.onpointermove = () => {
+        if (i !== selected) select(i);
+      };
+    });
+    list.append(...items);
+  }
+  function highlight(el: HTMLElement, text: string, q: string) {
+    const at = text.toLowerCase().indexOf(q);
+    if (at < 0) {
+      el.textContent = text;
+      return;
+    }
+    const start = el.tagName === "SMALL" ? Math.max(0, at - 12) : 0;
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(at, at + q.length);
+    el.append(
+      (start ? "…" : "") + text.slice(start, at),
+      mark,
+      text.slice(at + q.length),
+    );
+  }
+  function result(hit: Hit, q: string) {
+    const link = document.createElement("a");
+    link.setAttribute("role", "option");
+    link.tabIndex = -1;
+    link.href = hit.url;
+    const kind = document.createElement("em"),
+      copy = document.createElement("div");
+    const title = document.createElement("strong"),
+      detail = document.createElement("small");
+    kind.textContent = hit.kind;
+    highlight(title, hit.title, q);
+    highlight(detail, hit.detail, q);
+    copy.append(title, detail);
+    link.append(kind, copy);
+    if (link.origin !== location.origin) link.append("↗");
+    return link;
+  }
+  async function fullText(q: string) {
+    const path = "/pagefind/pagefind.js";
+    const engine = await import(/* @vite-ignore */ path);
+    const found = await engine.search(q);
+    type Entry = { url: string; meta: { title: string }; excerpt: string };
+    return Promise.all(
+      found.results
+        .slice(0, 12)
+        .map(async (item: { data: () => Promise<Entry> }) => {
+          const hit = await item.data();
+          const url = new URL(hit.url, location.origin).pathname;
+          return {
+            url,
+            title: hit.meta.title.split(" · HFYZ")[0],
+            kind: "正文",
+            detail: hit.excerpt.replace(/<\/?mark>/g, ""),
+          };
+        }),
+    ) as Promise<Hit[]>;
+  }
+  function search() {
+    const version = ++revision;
+    clearTimeout(timer);
+    const q = input.value.trim().toLowerCase();
+    if (!q) return show(shortcuts, "快速跳转");
+    const score = (hit: Hit) =>
+      hit.title.toLowerCase().includes(q)
+        ? 2
+        : (hit.detail + " " + hit.kind).toLowerCase().includes(q)
+          ? 1
+          : 0;
+    const hits = catalog.filter(score).sort((a, b) => score(b) - score(a));
+    function render(empty: string) {
+      show(
+        hits.map((h) => result(h, q)),
+        hits.length ? `${hits.length} 条结果` : empty,
+      );
+    }
+    const empty = "没有找到相关内容，试试更短的关键词";
+    if (import.meta.env.DEV) return render(empty);
+    render("搜索中…");
+    timer = window.setTimeout(async () => {
+      try {
+        const extra = await fullText(q);
+        if (version !== revision) return;
+        const more = extra.filter(
+          (h) => !hits.some((item) => item.url === h.url),
+        );
+        if (!hits.length) {
+          hits.push(...more);
+          render(empty);
+        } else if (more.length) {
+          appendRows(more.map((h) => result(h, q)));
+          caption.textContent = `${rows.length} 条结果`;
+        }
+      } catch {
+        if (version === revision && !hits.length)
+          render("未找到匹配项，正文搜索暂时不可用");
+      }
+    }, 150);
+  }
+  function openSearch() {
+    if (!dialog.open) {
+      search();
+      dialog.showModal();
+    }
+    input.focus();
+  }
+  document.querySelector("#search")!.addEventListener("click", openSearch);
+  dialog.querySelector("button")!.onclick = () => dialog.close();
+  dialog.onclick = (e) => {
+    if (e.target === dialog) dialog.close();
+  };
+  dialog.onclose = () => {
+    revision++;
+    clearTimeout(timer);
+    input.value = "";
+  };
+  input.oninput = search;
+  document.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (dialog.open && e.key === "Escape") {
+      e.preventDefault();
+      dialog.close();
+      return;
+    }
+    if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      openSearch();
+    }
+    if (!dialog.open || e.target !== input || !rows.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      select(
+        (selected + (e.key === "ArrowDown" ? 1 : -1) + rows.length) %
+          rows.length,
+        true,
+      );
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      rows[selected].click();
+    }
+  });
+</script>
+<style is:global>
+  html:has(#palette[open]) {
+    overflow: hidden;
+  }
+  #palette {
+    --line: #2c2c2c;
+    --muted: #a1a1a1;
+    --accent: #ff844e;
+    width: min(600px, calc(100vw - 28px));
+    max-width: none;
+    margin: min(16dvh, 160px) auto auto;
+    max-height: 78dvh;
+    padding: 0;
+    border: 1px solid #393939;
+    border-radius: 18px;
+    background: #101010;
+    color: #ededed;
+    box-shadow:
+      0 24px 100px #000b,
+      inset 0 1px #ffffff08;
+    overflow: hidden;
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    &::backdrop {
+      background: #0009;
+      backdrop-filter: blur(7px);
+    }
+    & .query,
+    & a,
+    & .hint,
+    & .hint span {
+      display: flex;
+      align-items: center;
+    }
+    & .query {
+      padding: 0 20px;
+      gap: 14px;
+      min-height: 68px;
+      border-bottom: 1px solid var(--line);
+      color: #aaa;
+    }
+    & .query:focus-within svg {
+      color: var(--accent);
+    }
+    & input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 17px;
+      outline: none;
+      color: white;
+      caret-color: var(--accent);
+    }
+    & input::placeholder {
+      color: #999;
+    }
+    & button {
+      padding: 6px 0;
+    }
+    & button:hover kbd {
+      background: #303030;
+    }
+    & button span {
+      display: none;
+    }
+    & .caption {
+      padding: 17px 22px 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    & #matches {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 0 9px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #444 transparent;
+    }
+    & a {
+      gap: 13px;
+      padding: 10px 13px;
+      min-height: 44px;
+      border-radius: 9px;
+      color: #bbb;
+      font-size: 14px;
+    }
+    & a[aria-selected="true"] {
+      background: #242424;
+      color: white;
+    }
+    & a svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    & a[aria-selected="true"] svg,
+    & mark {
+      color: var(--accent);
+      background: none;
+    }
+    & a div {
+      flex: 1;
+      min-width: 0;
+    }
+    & strong,
+    & small {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    & strong {
+      color: #ededed;
+      font-weight: 500;
+      font-size: 15px;
+    }
+    & small {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    & code {
+      margin-left: auto;
+      color: #999;
+      font: 12px monospace;
+    }
+    & em {
+      flex: none;
+      font-size: 12px;
+      font-style: normal;
+      color: #bbb;
+      border: 1px solid #383838;
+      border-radius: 5px;
+      padding: 3px 6px;
+    }
+    & .hint {
+      border-top: 1px solid var(--line);
+      gap: 7px;
+      padding: 12px 21px;
+      color: var(--muted);
+      font-size: 12px;
+      background: #0c0c0c;
+    }
+    & .hint span {
+      gap: 5px;
+      margin-left: 10px;
+    }
+    & .hint span:first-of-type {
+      margin-left: auto;
+    }
+    & kbd {
+      line-height: 18px;
+      text-align: center;
+      min-width: 21px;
+      background: #1d1d1d;
+    }
+  }
+  @media (max-width: 600px), (max-height: 540px) {
+    #palette {
+      margin-top: 4dvh;
+      max-height: 90dvh;
+      & .hint,
+      & button kbd {
+        display: none;
+      }
+      & button span {
+        display: block;
+        font-size: 14px;
+      }
+      & .query {
+        min-height: 58px;
+        padding: 0 15px;
+        gap: 10px;
+      }
+      & input {
+        font-size: 16px;
+      }
+      & a {
+        padding: 11px 9px;
+        gap: 10px;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #palette[open] {
+      animation: palette-in 0.16s ease-out;
+    }
+    @keyframes palette-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+    }
+  }
+</style>

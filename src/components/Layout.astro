@@ -1,6 +1,16 @@
 ---
 import "../styles/site.css";
-const { title, description, image } = Astro.props;
+import Search from "./Search.astro";
+const siteName = "HY-gc · 合肥一中 Git 社";
+const {
+  title,
+  description = "青春没有撤销键，但 Git 有。来看看我们放学后写的代码和博客。",
+  image = "/identity/hy-gc-ember-avatar.png",
+} = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+const shareTitle = title ? title + " · " + siteName : siteName;
+const article = Astro.props.type === "article";
 const links = [
   ["/projects/", "项目"],
   ["/blog/", "博客"],
@@ -20,14 +30,24 @@ const Wrapper = title ? "div" : "header";
     <link rel="icon" href="/identity/hy-gc-ember.svg" />
     <link rel="apple-touch-icon" href="/identity/hy-gc-ember-avatar.png" />
     <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
-    {image && (
+    <link rel="canonical" href={pageUrl} />
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:title" content={article ? title : shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={article ? title : "HY-gc 橙焰标志"} />
+    {!Astro.props.image && (
       <>
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:image" content={new URL(image, Astro.site).href} />
-        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1024" />
+        <meta property="og:image:height" content="1024" />
       </>
     )}
+    <meta name="twitter:card" content={article ? "summary_large_image" : "summary"} />
     <title>{title?title+' · ':''}HFYZ Git Club · 合肥一中 Git 社</title>
   </head>
   <body>
@@ -52,6 +72,7 @@ const Wrapper = title ? "div" : "header";
         <div class="nav-actions">
           <button
             id="search"
+            aria-haspopup="dialog"
             aria-label="搜索全站"
             title="搜索全站 (Ctrl / ⌘ + K)"
           >
@@ -94,73 +115,14 @@ const Wrapper = title ? "div" : "header";
       HY-gc 是独立学生组织，与学校及教育集团无隶属或合作关系。
       <a href="#">返回顶部 ↑</a>
     </footer>
-    <dialog>
-      <form method="dialog">
-        <input
-          type="search"
-          placeholder="搜索文章、项目、社员…"
-          aria-label="全站搜索"
-          autofocus
-        />
-        <button>关闭</button>
-      </form>
-      <div id="results"></div>
-    </dialog>
+    <Search />
     <script>
       if (/Mac|iPhone|iPad/.test(navigator.userAgent))
-        document.querySelector("kbd")!.textContent = "⌘ K";
+        document.querySelector("#search kbd")!.textContent = "⌘ K";
       const menu = document.querySelector("details")!;
       document.addEventListener("click", (e) => {
         if (!(e.target as HTMLElement).closest("summary")) menu.open = false;
       });
-      const dialog = document.querySelector("dialog")!;
-      document
-        .querySelector("#search")!
-        .addEventListener("click", () => dialog.showModal());
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") menu.open = false;
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          dialog.showModal();
-        }
-      });
-      const input = dialog.querySelector("input")!,
-        results = dialog.querySelector("#results")!;
-      const indexPath = "/pagefind/pagefind.js";
-      let timer: number;
-      input.oninput = () => {
-        clearTimeout(timer);
-        const query = input.value.trim();
-        results.replaceChildren();
-        if (!query) return;
-        timer = window.setTimeout(async () => {
-          try {
-            const engine = await import(/* @vite-ignore */ indexPath);
-            const found = await engine.search(query);
-            const entries = await Promise.all(
-              found.results.slice(0, 10).map(
-                (item: {
-                  data: () => Promise<{
-                    url: string;
-                    meta: { title: string };
-                  }>;
-                }) => item.data(),
-              ),
-            );
-            if (input.value.trim() !== query) return;
-            if (!entries.length) results.textContent = "没有匹配的内容";
-            for (const hit of entries) {
-              const a = document.createElement("a");
-              a.href = hit.url;
-              a.textContent = hit.meta.title;
-              a.className = "entry";
-              results.append(a);
-            }
-          } catch {
-            results.textContent = "索引未就绪，请在构建后的站点搜索。";
-          }
-        }, 160);
-      };
     </script>
   </body>
 </html>

@@ -275,21 +275,6 @@ footer a {
 button {
   cursor: pointer;
 }
-dialog {
-  background: #0b0b0b;
-  color: #eee;
-  border: 1px solid #333;
-  border-radius: 16px;
-  width: min(92vw, 590px);
-  margin: 16svh auto;
-  padding: 20px;
-  max-height: 70svh;
-}
-dialog::backdrop {
-  background: #000b;
-  backdrop-filter: blur(5px);
-}
-form,
 .bar,
 .entry,
 .by,
@@ -299,17 +284,9 @@ form,
   align-items: center;
   gap: 12px;
 }
-form,
 .bar,
 .entry {
   justify-content: space-between;
-}
-form input {
-  flex: 1;
-  min-width: 0;
-}
-#results {
-  margin-top: 14px;
 }
 main {
   max-width: 960px;
