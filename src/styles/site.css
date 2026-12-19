@@ -683,20 +683,26 @@ kbd {
   }
 }
 
-/* The shader draws the rim. Keep the logo itself identical to the avatar. */
-#git-light .ember, #git-light .pulse {
-  position:absolute;
-  height:auto;
+/* Align both layers to the square SVG, even in the shallow mobile figure. */
+#git-light .ember,
+#git-light::after {
+  position: absolute;
   width: 26.7%;
+  height: auto;
+  aspect-ratio: 1;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
 }
 
-#git-light .pulse{display:none;stroke:#ff602d;stroke-width:10}
-#git-light canvas:not([hidden]) ~ .pulse{display:block}
-.pulse path{stroke-dasharray:16 160;animation:travel-ember 5s linear infinite both}
-.pulse path:nth-child(2){animation-delay:.38s}
-.pulse circle{fill:#ff602d;stroke:none;animation:light-node 5s infinite both}
-@keyframes travel-ember{0%{stroke-dashoffset:16;opacity:0}3%{opacity:1}16%{stroke-dashoffset:-56;opacity:0}100%{stroke-dashoffset:-56;opacity:0}}
-@keyframes light-node{0%,17%,34%,100%{opacity:0}21%{opacity:1}}
+#git-light::after {
+  content: "";
+  /* The flame sits at (115, 92) in the 256 × 256 mark. */
+  background: radial-gradient(
+    circle closest-side at 44.92% 35.94%,
+    rgb(255 154 78 / 32%),
+    rgb(255 96 45 / 16%) 24%,
+    transparent 54%
+  );
+  mix-blend-mode: screen;
+}
