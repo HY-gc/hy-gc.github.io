@@ -1,6 +1,9 @@
 ---
 import Layout from "../../components/Layout.astro";
-import notes from "../../../data/notes.json";
+import { notes } from "../../lib/notes";
+import { authors } from "../../lib/site";
+import { renderMarkdown } from "../../lib/markdown";
+import "katex/dist/katex.min.css";
 import config from "../../../data/giscus.json";
 import Giscus from "@giscus/react";
 export function getStaticPaths() {
@@ -10,18 +13,29 @@ export function getStaticPaths() {
   }));
 }
 const { note } = Astro.props;
+const { html, headings } = renderMarkdown(note.body);
+const author = authors.find((a) => a.id === note.author)!;
 ---
 
-<Layout title={note.title}>
+<Layout title={note.title} description={note.summary} image={note.cover}>
+  <div class="progress" aria-hidden="true"></div>
   <article class="reading">
     <a href="/blog/">← 社员博客</a>
     <h1>{note.title}</h1>
     <small>
-      HY-gc　 ·　 {note.date}　 ·　 {note.tag}
+      {author.name}　 ·　 {note.date}　 ·　 {note.tag}　 ·　约 {note.minutes}{" "}
+      分钟
     </small>
-    {note.body.map((p) => (
-      <p>{p}</p>
-    ))}
+    <p>{note.summary}</p>
+    {headings.length > 0 && (
+      <details open class="toc">
+        <summary>文章目录</summary>
+        {headings.map((h) => (
+          <a href={"#" + h.id}>{h.title}</a>
+        ))}
+      </details>
+    )}
+    <div class="prose" set:html={html} />
     {config.repoId && config.categoryId && (
       <Giscus
         client:only="react"
@@ -39,3 +53,104 @@ const { note } = Astro.props;
     )}
   </article>
 </Layout>
+<style>
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    z-index: 20;
+    background: #77bcff;
+  }
+  .toc {
+    border-left: 2px solid #444;
+    padding-left: 20px;
+  }
+  .toc summary {
+    padding: 0;
+    cursor: pointer;
+  }
+  .toc summary:before {
+    display: none;
+  }
+  .toc a {
+    display: block;
+    color: #aaa;
+    margin-top: 10px;
+  }
+  .prose {
+    margin-bottom: 50px;
+    overflow-wrap: anywhere;
+  }
+  .prose :global(h2),
+  .prose :global(h3) {
+    margin: 44px 0 12px;
+    scroll-margin-top: 30px;
+    font-size: 25px;
+  }
+  .prose :global(a) {
+    color: #72b6ff;
+  }
+  .prose :global(pre) {
+    border-radius: 12px;
+    overflow: auto;
+    padding: 26px 18px;
+    line-height: 1.7;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    list-style: revert;
+    padding-left: 25px;
+  }
+  .prose :global(.codebox) {
+    position: relative;
+  }
+  .prose :global(button) {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    font: 12px Geist;
+    color: #aaa;
+    background: #24292e;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .prose :global(.katex-display) {
+    overflow-x: auto;
+  }
+  .prose :global(.katex svg) {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    stroke: none;
+  }
+</style>
+<script>
+  const progress = document.querySelector<HTMLElement>(".progress")!;
+  const article = document.querySelector(".prose")!;
+  function track() {
+    const end = article.getBoundingClientRect().bottom + scrollY - innerHeight;
+    progress.style.width =
+      Math.min(100, (100 * scrollY) / Math.max(1, end)) + "%";
+  }
+  track();
+  window.addEventListener("scroll", track, { passive: true });
+  window.addEventListener("resize", track);
+  article.querySelectorAll("pre").forEach((pre) => {
+    const box = document.createElement("div");
+    box.className = "codebox";
+    const copy = document.createElement("button");
+    copy.textContent = "复制";
+    pre.replaceWith(box);
+    box.append(pre, copy);
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent || "");
+        copy.textContent = "已复制";
+      } catch {
+        copy.textContent = "请手动复制";
+      }
+      setTimeout(() => (copy.textContent = "复制"), 1800);
+    };
+  });
+</script>

@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M1 12 12 1 23 12 12 23Z"/><g stroke="black" stroke-width="2"><path d="M7 6 16 15M11 10V17"/><circle cx="11" cy="10" r="1"/><circle cx="16" cy="15" r="1"/><circle cx="11" cy="17" r="1"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-labelledby="name">
+  <title id="name">HY-gc · 合肥一中 Git 社</title>
+  <path fill="#fff" d="M116 12Q128 0 140 12L244 116Q256 128 244 140L140 244Q128 256 116 244L12 140Q0 128 12 116Z"/>
+  <path fill="none" stroke="#090909" stroke-width="17" d="M75.5 52.5L181 158M115 92V184"/>
+  <g fill="#090909">
+    <circle cx="115" cy="92" r="40"/>
+    <circle cx="181" cy="158" r="17"/>
+    <circle cx="115" cy="184" r="17"/>
+  </g>
+  <path fill="#ff602d" d="M111 61C116 79 92 84 92 101C92 111 99 119 110 121C101 111 113 105 115 96C118 102 128 110 120 121C135 118 144 102 134 84C133 90 130 92 127 93C130 79 121 67 111 61Z"/>
+</svg>

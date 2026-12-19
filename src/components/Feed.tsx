@@ -10,15 +10,22 @@ export default function Feed({
 }) {
   const [selected, set] = useState<string[]>([]);
   const [query, search] = useState("");
+  const [year, setYear] = useState("");
+  const [tag, setTag] = useState("");
   const reduced = useReducedMotion();
-  const shown = posts.filter(
-    (p) =>
-      (!selected.length || selected.includes(p.author)) &&
-      [p.title, p.summary, p.tag]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()),
-  );
+  const shown = posts
+    .filter(
+      (p) => (!year || p.date.startsWith(year)) && (!tag || p.tag === tag),
+    )
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+    .filter(
+      (p) =>
+        (!selected.length || selected.includes(p.author)) &&
+        [p.title, p.summary, p.tag]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.toLowerCase().trim()),
+    );
   return (
     <>
       <div className="pills">
@@ -41,13 +48,33 @@ export default function Feed({
             <img
               src={p.avatar}
               alt=""
-              onError={(e) => (e.currentTarget.src = "/git.svg")}
+              onError={(e) => (e.currentTarget.src = "/identity/hy-gc-ember.svg")}
             />
             {p.name}
           </button>
         ))}
       </div>
       <div className="bar">
+        <select
+          aria-label="年份归档"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+        >
+          <option value="">所有年份</option>
+          {[...new Set(posts.map((p) => p.date.slice(0, 4)))].map((y) => (
+            <option key={y}>{y}</option>
+          ))}
+        </select>
+        <select
+          aria-label="标签"
+          value={tag}
+          onChange={(e) => setTag(e.target.value)}
+        >
+          <option value="">全部标签</option>
+          {[...new Set(posts.map((p) => p.tag))].map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
         <span aria-live="polite">{shown.length} 篇文章</span>
         <input
           type="search"
@@ -66,10 +93,14 @@ export default function Feed({
             layout={!reduced}
             initial={false}
           >
-            <time>{p.date.slice(0, 10)}</time>
+            <div className="metadata">
+              {p.pinned && <b>精选</b>}
+              <time>{p.date.slice(0, 10)}</time>
+              {p.minutes && <small>约 {p.minutes} 分钟</small>}
+            </div>
             <div>
               <a className="headline" href={p.link}>
-                {p.title} {p.author === "club" ? "→" : "↗"}
+                {p.title} {p.link.startsWith("/") ? "→" : "↗"}
               </a>
               <p>{p.summary}</p>
               <a
@@ -84,7 +115,14 @@ export default function Feed({
                 {author.name}
               </a>
             </div>
-            <span>{p.tag}</span>
+            <div className="tagcover">
+              {p.cover && (
+                <a href={p.link} aria-label={p.title}>
+                  <img loading="lazy" src={p.cover} alt="" />
+                </a>
+              )}
+              <span>{p.tag}</span>
+            </div>
           </motion.article>
         );
       })}

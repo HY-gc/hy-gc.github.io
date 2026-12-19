@@ -601,3 +601,77 @@ kbd {
     z-index: 5;
   }
 }
+.pills + .bar {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+}
+.bar select {
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 7px;
+  background: #090909;
+  font-size: 14px;
+}
+.pills + .bar input {
+  margin-left: auto;
+}
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #999;
+}
+.metadata b {
+  font-size: 12px;
+  color: #81baff;
+}
+.tagcover {
+  max-width: 195px;
+  text-align: right;
+}
+.tagcover img {
+  border-radius: 9px;
+  border: 1px solid #333;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .metadata {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .pills + .bar input {
+    width: 100%;
+  }
+  .tagcover {
+    max-width: none;
+    order: -1;
+  }
+  .tagcover:not(:has(img)) {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  .nav-links a {
+    padding: 7px 10px;
+  }
+}
+
+/* The shader draws the rim. Keep the logo itself identical to the avatar. */
+#git-light .ember, #git-light .pulse {
+  position:absolute;
+  height:auto;
+  width: 26.7%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#git-light .pulse{display:none;stroke:#ff602d;stroke-width:10}
+#git-light canvas:not([hidden]) ~ .pulse{display:block}
+.pulse path{stroke-dasharray:16 160;animation:travel-ember 5s linear infinite both}
+.pulse path:nth-child(2){animation-delay:.38s}
+.pulse circle{fill:#ff602d;stroke:none;animation:light-node 5s infinite both}
+@keyframes travel-ember{0%{stroke-dashoffset:16;opacity:0}3%{opacity:1}16%{stroke-dashoffset:-56;opacity:0}100%{stroke-dashoffset:-56;opacity:0}}
+@keyframes light-node{0%,17%,34%,100%{opacity:0}21%{opacity:1}}

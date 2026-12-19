@@ -25,3 +25,19 @@ test("member identifiers must be unique", () => {
   };
   assert.equal(members.safeParse([m, m]).success, false);
 });
+import { countVotes } from "./community.mjs";
+test("one latest valid reaction per voter, ignore bots and other reactions", () => {
+  const reactions = [
+    { id: 4, user: { id: 22 }, content: "heart" },
+    { id: 3, user: { id: 11 }, content: "heart" },
+    { id: 2, user: { id: 11 }, content: "+1" },
+    { id: 6, user: { id: 22 }, content: "rocket" },
+    { id: 7, user: { id: 31, type: "Bot" }, content: "+1" },
+  ];
+  assert.deepEqual(countVotes(reactions), { tab: 0, space: 2 });
+  assert.deepEqual(countVotes(reactions.filter((r) => r.id !== 3)), {
+    tab: 1,
+    space: 1,
+  });
+  assert.deepEqual(countVotes([]), { tab: 0, space: 0 });
+});

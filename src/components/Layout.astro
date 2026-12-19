@@ -1,10 +1,12 @@
 ---
 import "../styles/site.css";
-const { title } = Astro.props;
+const { title, description, image } = Astro.props;
 const links = [
   ["/projects/", "项目"],
   ["/blog/", "博客"],
   ["/members/", "成员"],
+  ["/activity/", "活动"],
+  ["/vote/", "投票"],
   ["/about/", "关于我们"],
 ];
 const Wrapper = title ? "div" : "header";
@@ -15,15 +17,24 @@ const Wrapper = title ? "div" : "header";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="icon" href="/git.svg" />
+    <link rel="icon" href="/identity/hy-gc-ember.svg" />
+    <link rel="apple-touch-icon" href="/identity/hy-gc-ember-avatar.png" />
     <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
+    {image && (
+      <>
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={new URL(image, Astro.site).href} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <title>{title?title+' · ':''}HFYZ Git Club · 合肥一中 Git 社</title>
   </head>
   <body>
     <Wrapper>
       <nav aria-label="主导航">
         <a class="logo" href="/">
-          <img src="/git.svg" width="26" height="26" alt="" />
+          <img src="/identity/hy-gc-ember.svg" width="26" height="26" alt="" />
           HY-gc
         </a>
         <div class="nav-links">

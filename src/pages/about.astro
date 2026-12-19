@@ -21,7 +21,7 @@ const faq = [
   ],
   [
     "Tab 还是 Space？",
-    "这个问题已被管理员关闭。请先看看项目里的 .editorconfig。",
+    "在别人的仓库里听 .editorconfig 的。在自己的仓库里呢？",
   ],
 ];
 const rows = Array.from({ length: 29 }, (_, i) =>
@@ -30,7 +30,7 @@ const rows = Array.from({ length: 29 }, (_, i) =>
       y = i - 14;
     if (Math.abs(x) + Math.abs(y) > 14) return " ";
     if (
-      Math.hypot(x + 1, y + 4) < 2.1 ||
+      Math.hypot(x + 1, y + 4) < 4.4 ||
       Math.hypot(x + 1, y - 5) < 2.1 ||
       Math.hypot(x - 5, y - 2) < 2.1 ||
       (Math.abs(y - x + 3) < 1.3 && x < 5) ||
@@ -58,11 +58,11 @@ const rows = Array.from({ length: 29 }, (_, i) =>
         <a href="#log">社团动态 ↓</a>
       </div>
     </div>
-    <pre
+    <div class="ascii-art"><pre
       aria-hidden="true"
       class="ascii"
       data-pagefind-ignore
-    >{rows.join('\n')}</pre>
+    >{rows.join('\n')}</pre><svg viewBox="0 0 256 256" aria-hidden="true">  <path fill="#ff602d" d="M111 61C116 79 92 84 92 101C92 111 99 119 110 121C101 111 113 105 115 96C118 102 128 110 120 121C135 118 144 102 134 84C133 90 130 92 127 93C130 79 121 67 111 61Z"/></svg></div>
   </div>
   <div class="numbers">
     {stats.map(([v, k]) => (
@@ -103,7 +103,7 @@ const rows = Array.from({ length: 29 }, (_, i) =>
       <a href="/blog/rss/">
         <span>订阅聚合 ↗</span>
         <p>你在自己的博客写文章，Git 社用 RSS 收录。看看怎么接入。</p>
-        <img class="experiment" src="/git.svg" alt="" />
+        <img class="experiment" src="/identity/hy-gc-ember.svg" alt="" />
       </a>
     </div>
   </div>
@@ -147,7 +147,7 @@ const rows = Array.from({ length: 29 }, (_, i) =>
       {faq.map(([q, a]) => (
         <details>
           <summary>{q}</summary>
-          <p>{a}</p>
+          <p>{a}</p>{q.startsWith("Tab")&&<a href="/vote/">去投票 →</a>}
         </details>
       ))}
     </div>
@@ -212,8 +212,9 @@ const rows = Array.from({ length: 29 }, (_, i) =>
   .jump a:not(.btn) {
     color: #bbb;
   }
+  .ascii-art{position:relative;justify-self:center;width:fit-content}
+  .ascii-art svg{position:absolute;top:0;left:0;width:100%;height:100%;stroke:none}
   .ascii {
-    justify-self: center;
     font: clamp(7px, 1vw, 10px)/1 monospace;
     background: linear-gradient(120deg, #495260, #fff, #778090, #fff, #46556a);
     background-size: 260%;
@@ -487,10 +488,11 @@ const rows = Array.from({ length: 29 }, (_, i) =>
     .split {
       display: block;
     }
+    .ascii-art{margin:40px auto 0}
     .ascii {
       font-size: clamp(6px, 1.6vw, 9px);
       width: fit-content;
-      margin: 40px auto 0;
+
     }
     h1 {
       font-size: clamp(26px, 6.4vw, 38px);

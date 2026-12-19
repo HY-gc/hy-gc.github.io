@@ -5,6 +5,7 @@ import {
   renameSync,
   existsSync,
 } from "node:fs";
+import { events, poll } from "./community.mjs";
 import Parser from "rss-parser";
 import { z } from "zod";
 export const web = z.url({ protocol: /^https?$/ });
@@ -58,7 +59,19 @@ export async function parseFeed(xml, id) {
           summary: (item.contentSnippet || "")
             .replace(/\s+/g, " ")
             .slice(0, 140),
-          tag: "RSS",
+          tag:
+            typeof item.categories?.[0] === "string"
+              ? item.categories[0]
+              : "RSS",
+          minutes: item["content:encodedSnippet"]
+            ? Math.max(
+                1,
+                Math.ceil(item["content:encodedSnippet"].length / 400),
+              )
+            : undefined,
+          cover: item.enclosure?.type?.startsWith("image/")
+            ? web.safeParse(item.enclosure.url).data
+            : undefined,
         },
       ];
     })
@@ -104,7 +117,26 @@ export async function sync() {
   } catch (e) {
     console.warn("GitHub", e.message);
   }
-  writeFileSync(file + ".tmp", JSON.stringify({ feeds, projects }));
+  const issue = read("data/poll.json", {}).issue;
+  let vote = old.vote?.issue === issue ? old.vote : null;
+  try {
+    vote = await poll(issue);
+  } catch (e) {
+    console.warn("poll", e.message);
+  }
+  const activity = {};
+  for (const project of projects) {
+    try {
+      activity[project.name] = await events(project.name);
+    } catch (e) {
+      console.warn(project.name, e.message);
+      activity[project.name] = old.activity?.[project.name] || [];
+    }
+  }
+  writeFileSync(
+    file + ".tmp",
+    JSON.stringify({ feeds, projects, activity, vote }),
+  );
   renameSync(file + ".tmp", file);
 }
 if (import.meta.main) await sync();

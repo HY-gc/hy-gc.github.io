@@ -1,0 +1,222 @@
+---
+import Layout from "../components/Layout.astro";
+import { posts, authors, people } from "../lib/site";
+import { read } from "../../scripts/sync.mjs";
+type Event = {
+  kind: string;
+  title: string;
+  actor: string;
+  date: string;
+  repo: string;
+  url: string;
+};
+const git: Event[] = Object.values<Event[]>(
+  read(".cache/site.json", {}).activity ?? {},
+).flat();
+const day = (date: string) =>
+  new Date(Date.parse(date) + 28800000).toISOString().slice(0, 10);
+const all = [
+  ...git,
+  ...posts.map((p) => ({
+    kind: "文章",
+    title: p.title,
+    actor: authors.find((a) => a.id === p.author)!.name,
+    date: p.date,
+    repo: "博客",
+    url: p.link,
+  })),
+].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+const today = Date.parse(day(new Date().toISOString()));
+const days = Array.from({ length: 364 }, (_, i) =>
+  day(new Date(today - (363 - i) * 86400000).toISOString()),
+);
+const totals = new Map<string, number>();
+for (const event of all) {
+  const d = day(event.date);
+  totals.set(d, (totals.get(d) || 0) + 1);
+}
+const recent = all.filter(
+  (e) => day(e.date) >= days[0] && day(e.date) <= days.at(-1)!,
+);
+---
+
+<Layout title="社团活动">
+  <div class="bar">
+    <h1>社团活动</h1>
+    <a href="/vote/" class="btn">
+      Tab vs Space ↗
+    </a>
+  </div>
+  <p class="intro">公开仓库里的提交、PR 和版本发布，还有我们写过的文章。</p>
+  <div class="heat">
+    <div class="bar">
+      <strong>近 52 周 · {recent.length} 条活动</strong>
+      <span>
+        {days[0]} — {days.at(-1)}
+      </span>
+    </div>
+    <div class="weeks">
+      {days.map((date) => (
+        <i
+          title={date + " · " + (totals.get(date) || 0) + " 条活动"}
+          style={{
+            background: ["#191919", "#224462", "#3672ae", "#56a6f4", "#aedcff"][
+              Math.min(4, totals.get(date) || 0)
+            ],
+          }}
+        />
+      ))}
+    </div>
+    <small>
+      {days.filter((d) => totals.has(d)).length} 个活跃日　 ·　
+      {recent.filter((e) => e.kind === "提交").length} 次提交　 ·　
+      {recent.filter((e) => e.kind === "文章").length} 篇文章
+    </small>
+  </div>
+  <div class="bar filters">
+    <select id="year" aria-label="活动年份">
+      <option value="">所有年份</option>
+      {[...new Set(all.map((e) => day(e.date).slice(0, 4)))].map((year) => (
+        <option>{year}</option>
+      ))}
+    </select>
+    <select id="actor" aria-label="社员">
+      <option value="">所有人</option>
+      {people.map((m) => (
+        <option value={m.name}>{m.name}</option>
+      ))}
+    </select>
+    <span id="count" aria-live="polite">
+      {all.length} 条记录
+    </span>
+  </div>
+  <div class="pills">
+    {["全部", "提交", "PR", "发布", "文章"].map((k, i) => (
+      <button aria-pressed={i === 0}>{k}</button>
+    ))}
+  </div>
+  <div id="stream">
+    {all.map((e) => (
+      <a
+        data-year={day(e.date).slice(0, 4)}
+        data-actor={people.find((m) => m.github === e.actor)?.name || e.actor}
+        data-kind={e.kind}
+        href={e.url}
+      >
+        <time>{day(e.date)}</time>
+        <small>{e.kind}</small>
+        <div>
+          {e.title}
+          <p>
+            {e.actor} · {e.repo}
+          </p>
+        </div>
+      </a>
+    ))}
+  </div>
+  <p id="empty" hidden>
+    暂无此类活动。
+  </p>
+</Layout>
+<script>
+  const buttons = document.querySelectorAll(".pills button");
+  const year = document.querySelector<HTMLSelectElement>("#year")!;
+  const actor = document.querySelector<HTMLSelectElement>("#actor")!;
+  let kind = "";
+  function filter() {
+    let count = 0;
+    document.querySelectorAll<HTMLElement>("#stream a").forEach((e) => {
+      e.hidden = Boolean(
+        (kind && kind !== e.dataset.kind) ||
+        (year.value && year.value !== e.dataset.year) ||
+        (actor.value && actor.value !== e.dataset.actor),
+      );
+      if (!e.hidden) count++;
+    });
+    document.querySelector<HTMLElement>("#empty")!.hidden = count > 0;
+    document.querySelector("#count")!.textContent = count + " 条记录";
+  }
+  buttons.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      buttons.forEach((other) =>
+        other.setAttribute("aria-pressed", String(other === b)),
+      );
+      kind = i ? b.textContent.trim() : "";
+      filter();
+    }),
+  );
+  year.onchange = actor.onchange = filter;
+</script>
+<style>
+  .filters {
+    margin-bottom: 18px;
+    justify-content: flex-start;
+  }
+  .filters span {
+    margin-left: auto;
+    font-size: 14px;
+  }
+  .heat {
+    border: 1px solid #292929;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 36px;
+  }
+  .weeks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, auto);
+    gap: clamp(2px, 0.35vw, 5px);
+    margin: 20px 0;
+  }
+  i {
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+  #stream a:not([hidden]) {
+    display: grid;
+    grid-template-columns: 125px 65px 1fr;
+    padding: 22px 0;
+    border-top: 1px solid #242424;
+    overflow-wrap: anywhere;
+    font-size: 17px;
+  }
+  #stream a:hover {
+    color: #84bfff;
+  }
+  small,
+  p {
+    color: #999;
+  }
+  #stream p {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  #stream small {
+    color: #87baf3;
+    line-height: 2;
+  }
+  .bar {
+    flex-wrap: wrap;
+  }
+  @media (max-width: 650px) {
+    .heat {
+      padding: 12px;
+    }
+    .bar span {
+      font-size: 12px;
+    }
+    #stream a:not([hidden]) {
+      grid-template-columns: 120px auto;
+    }
+    #stream div {
+      grid-column: 1/-1;
+    }
+    .pills button {
+      padding: 0 12px;
+    }
+    .bar .btn {
+      font-size: 13px;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 import { members, read } from "../../scripts/sync.mjs";
 import config from "../../data/members.json";
-import notes from "../../data/notes.json";
+import { notes } from "./notes";
 import fallback from "../../data/projects.json";
 export type Post = {
   author: string;
@@ -9,6 +9,9 @@ export type Post = {
   date: string;
   summary: string;
   tag: string;
+  cover?: string;
+  minutes?: number;
+  pinned?: boolean;
 };
 type Cache = {
   projects: typeof fallback;
@@ -20,18 +23,21 @@ export const people = members.parse(config);
 export const club = {
   id: "club",
   name: "HY-gc",
-  avatar: "/git.svg",
+  avatar: "/identity/hy-gc-ember.svg",
   blog: "https://github.com/HY-gc",
   bio: "社团编辑部",
 };
 export const authors = [club, ...people];
 const local = notes.map((n) => ({
-  author: "club",
+  author: n.author,
   title: n.title,
   date: n.date,
   tag: n.tag,
   link: "/blog/" + n.slug + "/",
-  summary: n.body[0],
+  summary: n.summary,
+  cover: n.cover,
+  pinned: n.pinned,
+  minutes: n.minutes,
 }));
 const remote = people.flatMap((m) =>
   m.rss && cache.feeds[m.id]?.source === m.rss ? cache.feeds[m.id].items : [],
