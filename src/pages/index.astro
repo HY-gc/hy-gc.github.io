@@ -109,8 +109,11 @@ import { posts } from "../lib/site";
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .board img {
+      animation: drift 21s ease-in-out infinite alternate paused;
+    }
     :global(header:has(#git-light canvas:not([hidden]))) .board img {
-      animation: drift 21s ease-in-out infinite alternate;
+      animation-play-state: running;
     }
   }
   @keyframes drift {
