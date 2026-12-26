@@ -1,12 +1,11 @@
 ---
 import Layout from "../components/Layout.astro";
-import { people, posts, projects } from "../lib/site";
+import { people } from "../lib/site";
 import history from "../../data/history.json";
-const stats = [
-  [people.length, "公开成员"],
-  [projects.length, "公开仓库"],
-  [posts.length, "收录文章"],
-  ["∞", "没做完的点子"],
+const doing = [
+  ["开源项目", "大家平时写的小工具，都放在 GitHub 上。", "/projects/"],
+  ["社员博客", "每个人自己的博客，聊折腾的过程和踩过的坑。", "/blog/"],
+  ["订阅聚合", "你在自己的博客写文章，Git 社用 RSS 收录进来。", "/blog/rss/"],
 ];
 const faq = [
   ["只会写 Hello World，可以来吗？", "当然。还没跑通的话，把报错也带来。"],
@@ -24,171 +23,156 @@ const faq = [
     "在别人的仓库里听 .editorconfig 的。在自己的仓库里呢？",
   ],
 ];
-const rows = Array.from({ length: 29 }, (_, i) =>
-  Array.from({ length: 57 }, (_, j) => {
-    const x = (j - 28) / 2,
-      y = i - 14;
-    if (Math.abs(x) + Math.abs(y) > 14) return " ";
-    if (
-      Math.hypot(x + 1, y + 4) < 4.4 ||
-      Math.hypot(x + 1, y - 5) < 2.1 ||
-      Math.hypot(x - 5, y - 2) < 2.1 ||
-      (Math.abs(y - x + 3) < 1.3 && x < 5) ||
-      (Math.abs(x + 1) < 1 && y > -4 && y < 5)
-    )
-      return " ";
-    return "git+*#"[Math.abs(j * 7 + i * 13 + i * j) % 6];
-  }).join(""),
-);
+
+const ROW = 88;
+const laneX = [10, 34];
+const nodes = history.map((item, i) => ({
+  x: laneX[item.type === "feat" ? 1 : 0],
+  y: i * ROW + 10,
+}));
+let graphPath = `M${nodes[0].x} ${nodes[0].y}`;
+for (let i = 1; i < nodes.length; i++) {
+  const a = nodes[i - 1];
+  const b = nodes[i];
+  if (a.x === b.x) graphPath += ` V${b.y}`;
+  else {
+    const mid = (a.y + b.y) / 2;
+    graphPath += ` C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
+  }
+}
+const graphH = (history.length - 1) * ROW + 40;
 ---
 
 <Layout title="关于我们">
   <div class="lead">
-    <div>
-      <div class="eyebrow">HY-gc &nbsp; / &nbsp; 关于我们</div>
-      <h1>
-        一群高中生，
-        <br />
-        <span>和一些不切实际的想法。</span>
-      </h1>
-      <div class="jump">
-        <a class="btn white" href="#join">
-          加入我们 ↓
+    <div class="backdrop" aria-hidden="true">
+      <img src="/git-board.webp" alt="" />
+    </div>
+    <div class="eyebrow">关于 HY-gc</div>
+    <h1>
+      <span class="line"><span>一群高中生，</span></span>
+      <span class="line dim"><span>和一些不切实际的想法。</span></span>
+    </h1>
+    <p class="lede">
+      HY-gc 是合肥一中的学生技术社区，由学生自发组织、独立运作。放学后我们写点小工具，维护各自的博客，互相看代码，偶尔也为 Tab 还是 Space 争论很久。
+    </p>
+    <div class="jump">
+      <a class="btn white" href="#join">加入我们 ↓</a>
+      <a href="#log">社团动态 ↓</a>
+    </div>
+  </div>
+
+  <div class="part split">
+    <h2>放学后，<br />我们在做什么</h2>
+    <div class="rows">
+      {doing.map(([title, desc, href]) => (
+        <a href={href}>
+          <strong>{title}</strong>
+          <span>{desc}</span>
+          <i aria-hidden="true">→</i>
         </a>
-        <a href="#log">社团动态 ↓</a>
-      </div>
-    </div>
-    <div class="ascii-art"><pre
-      aria-hidden="true"
-      class="ascii"
-      data-pagefind-ignore
-    >{rows.join('\n')}</pre><svg viewBox="0 0 256 256" aria-hidden="true">  <path fill="#ff602d" d="M111 61C116 79 92 84 92 101C92 111 99 119 110 121C101 111 113 105 115 96C118 102 128 110 120 121C135 118 144 102 134 84C133 90 130 92 127 93C130 79 121 67 111 61Z"/></svg></div>
-  </div>
-  <div class="numbers">
-    {stats.map(([v, k]) => (
-      <div>
-        <strong>{v}</strong>
-        {k}
-      </div>
-    ))}
-  </div>
-  <div class="part">
-    <h2>放学后，我们在做什么？</h2>
-    <div class="play">
-      <a href="/projects/">
-        <span>开源项目 ↗</span>
-        <p>写点能解决问题的小工具。偶尔也会创造几个新问题。</p>
-        <svg viewBox="0 0 320 80" aria-hidden="true">
-          <path d="M0 56H320 M55 56C90 56 76 18 112 18H202C235 18 222 56 260 56" />
-          {[
-            [55, 56],
-            [112, 18],
-            [156, 56],
-            [202, 18],
-            [260, 56],
-          ].map(([cx, cy]) => (
-            <circle cx={cx} cy={cy} r="5" />
-          ))}
-        </svg>
-      </a>
-      <a href="/blog/">
-        <span>社员博客 ↗</span>
-        <p>把花了三小时才弄明白的事，写给下一个碰到它的人。</p>
-        <div class="terminal">
-          $ ls posts/
-          <br />
-          {posts.length} 篇文章 &nbsp;<b>▮</b>
-        </div>
-      </a>
-      <a href="/blog/rss/">
-        <span>订阅聚合 ↗</span>
-        <p>你在自己的博客写文章，Git 社用 RSS 收录。看看怎么接入。</p>
-        <img class="experiment" src="/identity/hy-gc-ember.svg" alt="" />
-      </a>
+      ))}
     </div>
   </div>
-  <div class="part">
+
+  <div class="part split">
     <h2>写代码的人</h2>
-    <div class="cards">
+    <div class="people">
       {people.map((m) => (
-        <a href={"/members/" + m.id + "/"} style={{ "--accent": m.accent }}>
-          <img width="54" height="54" src={m.avatar} alt="" />
-          <strong>{m.name} ↗</strong>
-          <p>{m.interests.join(" · ")}</p>
+        <a href={"/members/" + m.id + "/"}>
+          <img width="44" height="44" src={m.avatar} alt="" />
+          <div>
+            <strong>{m.name}</strong>
+            <p>{m.interests.join(" · ")}</p>
+          </div>
         </a>
       ))}
       <a class="vacant" href="#join">
-        <span>＋</span>下一张名片，留给你。
+        <span>＋</span>
+        下一张名片，留给你
       </a>
     </div>
   </div>
+
   <div class="part split" id="log">
     <div>
       <h2>社团动态</h2>
       <code>git log</code>
     </div>
-    <ol>
-      {history.map((item, i) => (
-        <li>
-          <time>{item.date}</time> <code>{item.type}</code>
-          {!i && <small>HEAD</small>}
-          {item.url ? (
-            <a href={item.url}>{item.title} ↗</a>
-          ) : (
-            <span>{item.title}</span>
-          )}
-        </li>
-      ))}
-    </ol>
+    <div class="log">
+      <svg
+        class="graph"
+        width="44"
+        height={graphH}
+        style={{ height: graphH + "px" }}
+        viewBox={`0 0 44 ${graphH}`}
+        aria-hidden="true"
+      >
+        <path d={graphPath} pathLength="1" />
+        {nodes.map((n, i) => (
+          <g class={i === 0 ? "head" : ""}>
+            {i === 0 && <circle class="halo" cx={n.x} cy={n.y} r="10" />}
+            <circle class="node" cx={n.x} cy={n.y} r="4.5" />
+          </g>
+        ))}
+      </svg>
+      <ol>
+        {history.map((item, i) => (
+          <li>
+            <div class="meta">
+              <time>{item.date}</time>
+              <code>{item.type}</code>
+              {!i && <small>HEAD</small>}
+            </div>
+            {item.url ? (
+              <a href={item.url}>{item.title}</a>
+            ) : (
+              <span>{item.title}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
+
   <div class="part split">
     <h2>常见问题</h2>
-    <div>
+    <div class="faq">
       {faq.map(([q, a]) => (
         <details>
           <summary>{q}</summary>
-          <p>{a}</p>{q.startsWith("Tab")&&<a href="/vote/">去投票 →</a>}
+          <p>{a}</p>
+          {q.startsWith("Tab") && (
+            <a class="more" href="/vote/">
+              去投票 →
+            </a>
+          )}
         </details>
       ))}
     </div>
   </div>
-  <div id="join">
-    <div class="gridart" aria-hidden="true">
-      {Array.from({ length: 240 }, (_, i) => (
-        <i
-          style={{
-            opacity: ((i * 37 + i * i * 3) % 97) / 100,
-            animationDelay: -(i % 13) * 0.4 + "s",
-          }}
-        />
-      ))}
-    </div>
-    <div class="eyebrow">Your first commit</div>
-    <h2>下一次提交，由你来完成。</h2>
-    <p>
-      在合肥一中读书？直接找社员聊聊。
-      <br />
-      也欢迎到 GitHub 提 Issue，或发起你的第一个 PR。
-    </p>
-    <div class="jump">
-      <a class="btn white" href="/members/">
-        认识社员 →
-      </a>
-      <a class="btn" href="https://github.com/HY-gc">
-        GitHub ↗
-      </a>
+
+  <div class="part split" id="join">
+    <h2>怎么加入</h2>
+    <div>
+      <p class="closing">下一次提交，由你来完成。</p>
+      <p>
+        在合肥一中读书，对写代码、做设计或者折腾东西感兴趣，都可以来。刚开始只会 Hello World 也没关系。
+      </p>
+      <p>
+        平时直接找社员聊；线上可以到 GitHub 提 Issue，或者直接发起你的第一个 PR。
+      </p>
+      <div class="jump">
+        <a class="btn white" href="/members/">认识社员 →</a>
+        <a class="btn" href="https://github.com/HY-gc">GitHub ↗</a>
+      </div>
     </div>
   </div>
 </Layout>
+
 <style>
-  .lead,
-  .split {
-    display: grid;
-    grid-template-columns: 62% 38%;
-    align-items: center;
-  }
-  .lead {
-    padding-bottom: clamp(50px, 8vw, 98px);
+  :global(body:has(.lead)) {
+    overflow-x: clip;
   }
   .eyebrow,
   code,
@@ -196,367 +180,355 @@ const rows = Array.from({ length: 29 }, (_, i) =>
     color: #909eae;
     font: 14px monospace;
   }
-  h1 {
-    font-size: clamp(28px, 4vw, 49px);
-    line-height: 1.4;
-    margin: 24px 0 34px;
+  :global(main:has(.lead)) { isolation: isolate; }
+  .lead {
+    position: relative;
+    padding-bottom: clamp(40px, 6vw, 72px);
   }
-  h1 span {
+  .backdrop {
+    position: absolute;
+    z-index: -2;
+    top: calc(-1 * clamp(56px, 9vw, 130px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: min(720px, 100svh);
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(180deg, #000 55%, transparent 97%);
+  }
+  .backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% 42%;
+    opacity: 0.55;
+  }
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        #000 6%,
+        rgb(0 0 0 / 80%) 34%,
+        rgb(0 0 0 / 22%) 66%,
+        transparent 92%
+      ),
+      linear-gradient(180deg, transparent 42%, #000 97%);
+  }
+  h1 {
+    margin: 20px 0 26px;
+    line-height: 1.3;
+  }
+  .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .line > span {
+    display: inline-block;
+  }
+  .dim > span {
     color: #aaa;
+  }
+  .lede {
+    max-width: 620px;
+    font-size: 18px;
+    line-height: 1.9;
+    color: #bbb;
+    margin: 0 0 30px;
   }
   .jump {
     display: flex;
-    gap: 22px;
     align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
   }
   .jump a:not(.btn) {
     color: #bbb;
   }
-  .ascii-art{position:relative;justify-self:center;width:fit-content}
-  .ascii-art svg{position:absolute;top:0;left:0;width:100%;height:100%;stroke:none}
-  .ascii {
-    font: clamp(7px, 1vw, 10px)/1 monospace;
-    background: linear-gradient(120deg, #495260, #fff, #778090, #fff, #46556a);
-    background-size: 260%;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 14px #abc5ff47);
-    animation: shimmer 8s ease infinite alternate;
-    user-select: none;
-  }
-  @keyframes shimmer {
-    to {
-      background-position: 100%;
-    }
-  }
-  .numbers {
-    border-top: 1px solid #262626;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 60px 0;
-    text-align: center;
-    color: #999;
-  }
-  .numbers div + div {
-    border-left: 1px solid #272727;
-  }
-  .numbers strong {
-    display: block;
-    font: 450 44px/1.4 Geist;
-    color: white;
-  }
   .part {
     border-top: 1px solid #262626;
-    padding: 64px 0;
+    padding: 56px 0;
     scroll-margin: 12px;
   }
-  h2 {
-    font-size: clamp(24px, 3vw, 32px);
-    margin-bottom: 26px;
-  }
-  .play,
-  .cards {
+  .part.split {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  h2 {
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.4;
+  }
+  .rows a {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 20px 0;
+    border-top: 1px solid #222;
+    transition: color 0.2s;
+  }
+  .rows a:first-child {
+    padding-top: 4px;
+    border-top: none;
+  }
+  .rows a:last-child {
+    padding-bottom: 0;
+  }
+  .rows strong {
+    font-size: 18px;
+    font-weight: 550;
+    color: #eee;
+  }
+  .rows span {
+    color: #999;
+    line-height: 1.7;
+  }
+  .rows i {
+    font-style: normal;
+    color: #666;
+    transition: color 0.2s;
+  }
+  .rows a:hover strong,
+  .rows a:hover i {
+    color: #ff7a4d;
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+  }
+  .people a {
+    display: flex;
+    align-items: center;
     gap: 14px;
-  }
-  .play a,
-  .cards a {
-    padding: 24px;
-    background: #0a0a0a;
+    padding: 16px;
     border: 1px solid #262626;
-    border-radius: 16px;
-    transition: border-color 0.25s;
-    overflow: hidden;
+    border-radius: 14px;
+    background: #0a0a0a;
+    transition: border-color 0.2s;
   }
-  .play a:hover,
-  .cards a:hover {
+  .people a:hover {
     border-color: #666;
   }
-  .play span,
-  .cards strong {
-    font-size: 19px;
-    font-weight: 500;
-  }
-  p {
-    line-height: 1.85;
-    color: #aaa;
-    margin: 10px 0 0;
-  }
-  .play svg,
-  .terminal,
-  .experiment {
-    margin: 28px auto 0;
-    height: 64px;
-  }
-  .play svg {
-    width: 100%;
-    stroke: #7894bd;
-    fill: #111;
-  }
-  .play circle {
-    stroke: white;
-  }
-  .terminal {
-    font: 15px/2 monospace;
-    color: #abc7ee;
-  }
-  .terminal b {
-    animation: pulse 1s infinite alternate;
-  }
-  .experiment {
-    filter: drop-shadow(0 0 12px #ffffff66);
-    transition: transform 0.4s;
-  }
-  .play a:hover .experiment {
-    transform: rotate(12deg);
-  }
-  .cards a {
-    background:
-      radial-gradient(
-        ellipse at 10% -40%,
-        color-mix(in srgb, var(--accent, #999) 25%, transparent),
-        transparent 72%
-      ),
-      #090909;
-  }
-  .cards img {
+  .people img {
     border-radius: 50%;
-    margin-bottom: 18px;
+    flex: none;
   }
-  .cards p {
+  .people strong {
+    font-size: 17px;
+    font-weight: 550;
+  }
+  .people p {
     font-size: 13px;
+    color: #999;
+    margin: 4px 0 0;
   }
-  .cards .vacant {
-    display: grid;
-    align-content: center;
-    text-align: center;
+  .people .vacant {
+    justify-content: center;
     border-style: dashed;
     background: none;
     color: #aaa;
+    font-size: 15px;
   }
   .vacant span {
-    font-size: 32px;
-    margin-bottom: 12px;
+    font-size: 24px;
+    line-height: 1;
   }
-  .split {
-    grid-template-columns: 36% 64%;
-    align-items: start;
-  }
-  .split h2 {
-    margin-bottom: 6px;
-  }
-  li {
+  .log {
     position: relative;
-    padding: 0 0 36px 30px;
-    margin-left: 7px;
   }
-  li:not(:last-child):before {
-    content: "";
+  .graph {
     position: absolute;
     left: 0;
-    top: 14px;
-    height: 100%;
-    width: 1px;
-    background: #3b414a;
-    transform-origin: top;
+    top: 0;
+    width: 44px;
+    overflow: visible;
+  }
+  .graph path {
+    fill: none;
+    stroke: #3a3a3a;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .graph .node {
+    fill: #000;
+    stroke: #666;
+    stroke-width: 2;
+  }
+  .graph .head .node {
+    fill: #ff602d;
+    stroke: #ff602d;
+  }
+  .graph .halo {
+    fill: #ff602d;
+    opacity: 0.16;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    height: 88px;
+    padding-left: 56px;
   }
   li:last-child {
-    padding-bottom: 0;
+    height: auto;
+    min-height: 48px;
   }
-  li:after {
-    content: "";
-    position: absolute;
-    top: 8px;
-    left: -5px;
-    width: 11px;
-    height: 11px;
-    border: 2px solid #aaa;
-    border-radius: 50%;
-    background: black;
+  .meta {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    height: 20px;
   }
-  li:first-child:after {
-    background: #64aeff;
-    border-color: #64aeff;
-    box-shadow: 0 0 12px #488ad6;
+  .meta time {
+    color: #999;
+    font: 13px/20px monospace;
   }
-  li span,
-  li a {
+  .meta code {
+    font: 13px/20px monospace;
+  }
+  .meta small {
+    color: #ff7a4d;
+    font: 13px/20px monospace;
+  }
+  li a,
+  li > span {
     display: block;
-    margin-top: 6px;
+    margin-top: 8px;
     font-size: 18px;
+    line-height: 1.4;
   }
   li a:hover {
-    color: #82bcff;
+    color: #ff7a4d;
   }
-  li code,
-  small {
-    margin-left: 12px;
-  }
-  small {
-    color: #79bbff;
-  }
-  details {
+  .faq details {
     border-bottom: 1px solid #242424;
-    padding: 18px 0;
   }
-  summary {
+  .faq details:first-child {
+    border-top: 1px solid #242424;
+  }
+  .faq summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0;
+    padding: 18px 0;
     cursor: pointer;
     font-size: 17px;
+    list-style: none;
   }
-  summary::before {
+  .faq summary::-webkit-details-marker {
     display: none;
   }
-  summary::after {
+  .faq summary::before {
+    display: none;
+  }
+  .faq summary::after {
     content: "+";
-    color: #aaa;
+    color: #999;
     font: 22px monospace;
   }
-  details[open] summary::after {
+  .faq details[open] summary::after {
     content: "−";
   }
-  #join {
-    position: relative;
-    isolation: isolate;
-    text-align: center;
-    padding: 100px 0 48px;
-    border-top: 1px solid #222;
+  .faq p {
+    color: #aaa;
+    line-height: 1.85;
+    margin: 0 0 18px;
   }
-  #join h2 {
-    margin: 20px 0;
-    font-size: clamp(26px, 4vw, 44px);
+  .faq .more {
+    display: inline-block;
+    color: #bbb;
+    margin-bottom: 18px;
+  }
+  #join .closing {
+    font-size: 22px;
+    color: #eee;
+    margin: 0 0 18px;
+  }
+  #join p:not(.closing) {
+    color: #aaa;
+    line-height: 1.85;
+    margin: 0 0 14px;
+    max-width: 560px;
   }
   #join .jump {
-    justify-content: center;
-    margin-top: 32px;
-  }
-  .gridart {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(30, 1fr);
-    gap: 5px;
-    z-index: -1;
-    mask-image: linear-gradient(
-      90deg,
-      #000,
-      transparent 35%,
-      transparent 65%,
-      #000
-    );
-    align-content: center;
-    overflow: hidden;
-  }
-  .gridart i {
-    background: #202935;
-    aspect-ratio: 1;
-    border-radius: 3px;
-    animation: pulse 4s alternate infinite;
-  }
-  @keyframes pulse {
-    to {
-      opacity: 0.12;
-    }
+    margin-top: 26px;
   }
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      li:before {
-        animation: grow linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 30%;
-      }
-      @keyframes grow {
-        from {
-          transform: scaleY(0);
-        }
+    .line > span {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .line:nth-child(2) > span {
+      animation-delay: 0.12s;
+    }
+    @keyframes rise {
+      from {
+        transform: translateY(105%);
       }
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ascii,
-    .gridart i,
-    .terminal b {
-      animation: none;
+    @supports (animation-timeline: view()) {
+      .graph path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 40%;
+      }
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
     }
   }
   @media (max-width: 760px) {
-    .lead,
-    .split {
+    .backdrop img {
+      object-position: 72% 42%;
+      opacity: 0.4;
+    }
+    .backdrop::after {
+      background:
+        linear-gradient(
+          90deg,
+          #000 10%,
+          rgb(0 0 0 / 85%) 52%,
+          rgb(0 0 0 / 35%) 100%
+        ),
+        linear-gradient(180deg, transparent 40%, #000 95%);
+    }
+    .part.split {
       display: block;
     }
-    .ascii-art{margin:40px auto 0}
-    .ascii {
-      font-size: clamp(6px, 1.6vw, 9px);
-      width: fit-content;
-
+    .part.split h2 {
+      margin-bottom: 22px;
     }
-    h1 {
-      font-size: clamp(26px, 6.4vw, 38px);
-    }
-    .play,
-    .cards,
-    .numbers {
-      grid-template-columns: 1fr 1fr;
-    }
-    .numbers {
-      gap: 18px 0;
-      padding: 36px 0;
-    }
-    .numbers strong {
-      font-size: 32px;
-    }
-    .numbers div:nth-child(3) {
-      border: none;
+    .part.split > div > h2 + code {
+      display: inline-block;
+      margin-bottom: 20px;
     }
     .part {
-      padding: 42px 0;
+      padding: 40px 0;
     }
-    ol {
-      margin-top: 24px;
+    .rows a {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
     }
-    .gridart {
-      grid-template-columns: repeat(16, 1fr);
+    .rows span {
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
-  }
-  @media (max-width: 580px) {
-    .play,
-    .cards {
-      grid-template-columns: 1fr;
-    }
-    .jump {
-      gap: 14px;
-    }
-    .cards .vacant {
-      padding: 18px;
-    }
-    .vacant span {
-      margin: 0;
+    .rows i {
+      grid-row: 1;
+      grid-column: 2;
     }
   }
 </style>
-<script>
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const counter = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        counter.unobserve(target);
-        const total = Number(target.textContent);
-        if (!Number.isFinite(total)) continue;
-        const start = performance.now();
-        function update(now: number) {
-          const t = Math.min(1, Math.max(0, (now - start) / 650));
-          target.textContent = String(Math.round(total * (1 - (1 - t) ** 3)));
-          if (t < 1) requestAnimationFrame(update);
-        }
-        requestAnimationFrame(update);
-      }
-    });
-    document
-      .querySelectorAll(".numbers strong")
-      .forEach((el) => counter.observe(el));
-  }
-</script>
