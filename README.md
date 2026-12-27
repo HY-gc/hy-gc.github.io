@@ -19,7 +19,7 @@ npm run build
 npm run preview
 ```
 
-编辑 src/pages 下的页面。首页的 Git 图标和光效在 src/pages/index.astro，共用样式在 src/styles/site.css。站内文章在 data/notes.json，slug 同时决定文章网址和评论归属，发布后尽量保持不变。
+编辑 src/pages 下的页面。首页的 Git 图标和光效在 src/pages/index.astro，共用样式在 src/styles/site.css。站内文章在 src/posts/，Markdown 文件名 同时决定文章网址和评论归属，发布后尽量保持不变。
 
 ## 让个人博客加入聚合
 
@@ -59,3 +59,15 @@ npm run preview
 ## 社团动态
 
 动态与关于页共用 /about/，旧地址 /changelog/ 会跳至 /about/#log。在 data/history.json 最前面添加最新记录，填写日期 date、类型 type、标题 title 和站内地址 url。没有对应页面时将 url 留为空字符串。第一条自动标记为 HEAD。
+
+## 写作、活动与投票
+
+复制 src/posts/rss.md 为新的小写英文文件名。文章头部包含 title、date（YYYY-MM-DD）、summary、tag、author（成员 id 或 club）、pinned（布尔值）和可选 cover（public 下以 / 开头的图片路径）。默认使用生成的分享图。二、三级标题自动进入目录。行内公式使用单个美元符号包裹，块级公式使用双美元符号。站内文章进入搜索、统一订阅和作者主页。远端文章只展现摘要，有全文才估算阅读时间。
+
+/activity/ 汇合当前收录文章和公开非 fork 仓库的默认分支提交、PR、版本发布。统计按北京时间计算，热力图覆盖最近 364 天。GitHub 请求失败时沿用对应仓库的缓存。
+
+/vote/ 在本机且 data/poll.json 的 issue 为 null 时提供不保存结果的交互预览。正式启用时，在 HY-gc/hy-gc.github.io 仓库建立公开 Issue，首帖约定 👍 表示 Tab、❤️ 表示 Space。将 issue 填为该 Issue 的数字编号，执行 npm run sync 后构建。每个非机器人账号只计最新的有效反应，取消两种反应即撤票。公开站点只读取反应，不获取登录凭证。若 GitHub API 限流，页面保留上次同步的票数。
+
+## 组织首页预览
+
+在本地 org-profile 目录放置 HY-gc/.github 的独立检出。运行 npm run build 和 npm run preview 后可访问 /organization/。预览将官网链接指向本地，实际组织资料仍使用正式网址。该目录不参与 Pages 构建。
