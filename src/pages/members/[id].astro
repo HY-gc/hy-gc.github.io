@@ -1,4 +1,5 @@
 ---
+import { beijingDay } from "../../lib/date";
 import Layout from "../../components/Layout.astro";
 import Portrait from "../../components/Portrait.astro";
 import { people, posts } from "../../lib/site";
@@ -64,7 +65,7 @@ const articles = posts.filter((p) => p.author === m.id);
       </h2>
       {articles.map((p) => (
         <a class="entry" href={p.link}>
-          <time>{p.date.slice(0, 10)}</time>
+          <time>{beijingDay(p.date)}</time>
           {p.title}
           <span>↗</span>
         </a>
@@ -75,18 +76,18 @@ const articles = posts.filter((p) => p.author === m.id);
 <style>
   .cover {
     --avatar: 104px;
-    margin: 32px 0 18px;
+    margin: var(--space-32) 0 var(--space-16);
   }
   .back,
   .identity a,
   small {
-    color: #aaa;
+    color: var(--muted);
   }
   .identity,
   .links {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--space-16);
     flex-wrap: wrap;
   }
   .identity h1 {
@@ -94,35 +95,35 @@ const articles = posts.filter((p) => p.author === m.id);
   }
   p {
     font-size: 16px;
-    color: #bbb;
+    color: var(--secondary);
     line-height: 1.8;
-    margin: 15px 0;
+    margin: var(--space-14) 0;
   }
   .links {
-    margin-top: 24px;
-    gap: 10px;
+    margin-top: var(--space-24);
+    gap: var(--space-10);
   }
   h2 {
-    margin: 54px 0 20px;
+    margin: var(--space-56) 0 var(--space-20);
     font-size: 24px;
   }
   .works {
     display: grid;
-    gap: 14px;
+    gap: var(--space-14);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   }
   .works a {
-    padding: 22px;
-    border-radius: 14px;
-    background: #090909;
-    border: 1px solid #252525;
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
   }
   .works a:hover {
-    border-color: #666;
+    border-color: var(--dim);
   }
   .works p {
     font-size: 15px;
-    margin: 8px 0 0;
+    margin: var(--space-8) 0 0;
   }
   strong {
     font-size: 18px;
@@ -138,7 +139,7 @@ const articles = posts.filter((p) => p.author === m.id);
   time {
     flex: none;
   }
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
     time {
       width: 100%;
     }
@@ -149,7 +150,7 @@ const articles = posts.filter((p) => p.author === m.id);
       display: block;
     }
     .entry span {
-      padding-left: 6px;
+      padding-left: var(--space-6);
     }
   }
 </style>

@@ -1,3 +1,4 @@
+import { beijingDay } from "../lib/date";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { Post, authors } from "../lib/site";
@@ -15,7 +16,9 @@ export default function Feed({
   const reduced = useReducedMotion();
   const shown = posts
     .filter(
-      (p) => (!year || p.date.startsWith(year)) && (!tag || p.tag === tag),
+      (p) =>
+        (!year || beijingDay(p.date).startsWith(year)) &&
+        (!tag || p.tag === tag),
     )
     .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
     .filter(
@@ -48,7 +51,9 @@ export default function Feed({
             <img
               src={p.avatar}
               alt=""
-              onError={(e) => (e.currentTarget.src = "/identity/hy-gc-ember.svg")}
+              onError={(e) =>
+                (e.currentTarget.src = "/identity/hy-gc-ember.svg")
+              }
             />
             {p.name}
           </button>
@@ -61,9 +66,11 @@ export default function Feed({
           onChange={(e) => setYear(e.target.value)}
         >
           <option value="">所有年份</option>
-          {[...new Set(posts.map((p) => p.date.slice(0, 4)))].map((y) => (
-            <option key={y}>{y}</option>
-          ))}
+          {[...new Set(posts.map((p) => beijingDay(p.date).slice(0, 4)))].map(
+            (y) => (
+              <option key={y}>{y}</option>
+            ),
+          )}
         </select>
         <select
           aria-label="标签"
@@ -95,7 +102,7 @@ export default function Feed({
           >
             <div className="metadata">
               {p.pinned && <b>精选</b>}
-              <time>{p.date.slice(0, 10)}</time>
+              <time>{beijingDay(p.date)}</time>
               {p.minutes && <small>约 {p.minutes} 分钟</small>}
             </div>
             <div>

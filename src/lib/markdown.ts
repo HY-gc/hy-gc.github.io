@@ -44,9 +44,19 @@ export function renderMarkdown(body: string) {
   const headings: { id: string; title: string }[] = [];
   tokens.forEach((token, i) => {
     if (token.type === "heading_open" && ["h2", "h3"].includes(token.tag)) {
+      const inline = tokens[i + 1];
+      const title = (inline.children ?? [])
+        .map((child) =>
+          child.type.startsWith("math_inline")
+            ? child.content
+            : md.renderer.renderInlineAsText([child], md.options, {}),
+        )
+        .join("")
+        .trim();
+      if (!title) return;
       const id = "section-" + (headings.length + 1);
       token.attrSet("id", id);
-      headings.push({ id, title: tokens[i + 1].content });
+      headings.push({ id, title });
     }
   });
   return { html: md.renderer.render(tokens, md.options, {}), headings };

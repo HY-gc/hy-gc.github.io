@@ -39,7 +39,10 @@ const Wrapper = title ? "div" : "header";
     <meta property="og:title" content={article ? title : shareTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:alt" content={article ? title : "HY-gc 橙焰标志"} />
+    <meta
+      property="og:image:alt"
+      content={article ? title : "HY-gc 橙焰标志"}
+    />
     {!Astro.props.image && (
       <>
         <meta property="og:image:type" content="image/png" />
@@ -47,10 +50,13 @@ const Wrapper = title ? "div" : "header";
         <meta property="og:image:height" content="1024" />
       </>
     )}
-    <meta name="twitter:card" content={article ? "summary_large_image" : "summary"} />
+    <meta
+      name="twitter:card"
+      content={article ? "summary_large_image" : "summary"}
+    />
     <title>{title?title+' · ':''}HFYZ Git Club · 合肥一中 Git 社</title>
   </head>
-  <body>
+  <body class:list={[{ home: Astro.url.pathname === "/" }]}>
     <div class="topbar">
       <nav aria-label="主导航">
         <a class="logo" href="/">

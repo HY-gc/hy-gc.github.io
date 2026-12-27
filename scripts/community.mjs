@@ -12,7 +12,7 @@ export function countVotes(reactions) {
   const tab = [...ballot.values()].filter((v) => v === "+1").length;
   return { tab, space: ballot.size - tab };
 }
-export async function pages(path, limit = 10) {
+export async function pages(path, limit = 10, onLimit) {
   const output = [];
   for (let i = 1; i <= limit; i++) {
     const headers = { Accept: "application/vnd.github+json" };
@@ -28,26 +28,37 @@ export async function pages(path, limit = 10) {
     );
     if (!res.ok) throw Error("GitHub HTTP " + res.status);
     const items = await res.json();
+    if (!Array.isArray(items))
+      throw Error("Expected a GitHub array for " + path);
     output.push(...items);
-    if (items.length < 100 || !res.headers.get("link")?.includes('rel="next"'))
-      return output;
+    if (!res.headers.get("link")?.includes('rel="next"')) return output;
   }
-  throw Error("Pagination limit reached");
+  onLimit?.(path, output.length);
+  return output;
 }
-export async function poll(issue) {
+export async function poll(issue, onLimit) {
   if (!issue) return null;
+  let partial = false;
   const counts = countVotes(
-    await pages("repos/" + repo + "/issues/" + issue + "/reactions", 50),
+    await pages(
+      "repos/" + repo + "/issues/" + issue + "/reactions",
+      50,
+      (path, count) => {
+        partial = true;
+        onLimit?.(path, count);
+      },
+    ),
   );
-  return { ...counts, issue, updated: new Date().toISOString() };
+  return { ...counts, partial, issue, updated: new Date().toISOString() };
 }
-export async function events(name) {
+export async function events(name, onLimit) {
   const path = "repos/HY-gc/" + encodeURIComponent(name) + "/";
 
+  const load = (endpoint) => pages(path + endpoint, 10, onLimit);
   const [commits, pulls, releases] = await Promise.all([
-    pages(path + "commits"),
-    pages(path + "pulls?state=all"),
-    pages(path + "releases"),
+    load("commits"),
+    load("pulls?state=all"),
+    load("releases"),
   ]);
   return [
     ...commits.map((c) => ({

@@ -5,7 +5,7 @@ import {
   renameSync,
   existsSync,
 } from "node:fs";
-import { events, poll } from "./community.mjs";
+import { events, pages, poll } from "./community.mjs";
 import Parser from "rss-parser";
 import { z } from "zod";
 export const web = z.url({ protocol: /^https?$/ });
@@ -42,6 +42,103 @@ export const members = z
   .refine((ms) => new Set(ms.map((m) => m.id)).size === ms.length);
 export const read = (file, fallback) =>
   existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : fallback;
+const name = z.string().regex(/^[a-zA-Z0-9_.-]+$/);
+const project = z.object({
+  name,
+  description: z.string().nullable(),
+  language: z.string().nullable(),
+  stars: z.int().nonnegative(),
+});
+export const repos = z.array(
+  project.omit({ stars: true }).extend({
+    stargazers_count: project.shape.stars,
+    fork: z.boolean(),
+  }),
+);
+function validItems(schema, label) {
+  return z.array(z.unknown()).transform((items) =>
+    items.flatMap((item, index) => {
+      const result = schema.safeParse(item);
+      if (result.success) return [result.data];
+      const issue = result.error.issues[0];
+      console.warn(
+        "Skipping invalid",
+        label,
+        index,
+        issue.path.join("."),
+        issue.message,
+      );
+      return [];
+    }),
+  );
+}
+const repositoryList = validItems(repos.element, "GitHub repository");
+const timestamp = z.iso.datetime({ offset: true });
+const feed = z.object({
+  source: web,
+  items: validItems(
+    z.object({
+      author: z.string(),
+      title: z.string(),
+      link: web,
+      date: timestamp,
+      summary: z.string(),
+      tag: z.string(),
+      minutes: z.int().positive().optional(),
+      cover: web.optional(),
+    }),
+    "feed item",
+  ),
+});
+const event = z.object({
+  kind: z.string(),
+  title: z.string(),
+  actor: z.string(),
+  date: timestamp,
+  repo: name,
+  url: web,
+});
+const cache = z.object({
+  projects: validItems(project, "cached project").catch([]),
+  feeds: z
+    .record(
+      z.string(),
+      feed.nullable().catch(() => {
+        console.warn("Skipping invalid cached feed");
+        return null;
+      }),
+    )
+    .catch({}),
+  activity: z
+    .record(z.string(), validItems(event, "activity event").catch([]))
+    .catch({}),
+  vote: z
+    .object({
+      issue: z.int().positive(),
+      tab: z.int().nonnegative(),
+      space: z.int().nonnegative(),
+      updated: timestamp,
+      partial: z.boolean().default(false),
+    })
+    .catch(null),
+});
+export function readCache(file = ".cache/site.json") {
+  try {
+    return cache.parse(read(file, {}));
+  } catch (error) {
+    console.warn("Ignoring invalid cache", file, error.message);
+    return cache.parse({});
+  }
+}
+function warnLimit(path, count) {
+  console.warn(
+    "GitHub pagination limit reached",
+    path,
+    "keeping first",
+    count,
+    "items",
+  );
+}
 const parser = new Parser();
 export async function parseFeed(xml, id) {
   const feed = await parser.parseString(xml);
@@ -87,7 +184,7 @@ export async function sync() {
   const people = members.parse(read("data/members.json", []));
   mkdirSync(".cache", { recursive: true });
   const file = ".cache/site.json",
-    old = read(file, { feeds: {}, projects: [] });
+    old = readCache(file);
   const feeds = {};
   for (const m of people.filter((m) => m.rss)) {
     try {
@@ -100,37 +197,43 @@ export async function sync() {
     }
   }
   let projects = old.projects;
+  let keepCachedActivity = false;
   try {
-    const repos = await (
-      await get(
-        "https://api.github.com/orgs/HY-gc/repos?per_page=100&sort=pushed",
-      )
-    ).json();
-    projects = repos
-      .filter((r) => !r.fork)
-      .map((r) => ({
+    const response = await pages("orgs/HY-gc/repos?sort=pushed", Infinity);
+    const valid = repositoryList.parse(response);
+    const originals = valid.filter((r) => !r.fork);
+    if (valid.length < response.length && !originals.length) {
+      keepCachedActivity = true;
+      console.warn(
+        "GitHub: no valid non-fork repositories after validation errors, keeping cached projects and activity",
+      );
+    } else {
+      projects = originals.map((r) => ({
         name: r.name,
         description: r.description,
         stars: r.stargazers_count,
         language: r.language,
       }));
+    }
   } catch (e) {
     console.warn("GitHub", e.message);
   }
   const issue = read("data/poll.json", {}).issue;
   let vote = old.vote?.issue === issue ? old.vote : null;
   try {
-    vote = await poll(issue);
+    vote = await poll(issue, warnLimit);
   } catch (e) {
     console.warn("poll", e.message);
   }
-  const activity = {};
-  for (const project of projects) {
-    try {
-      activity[project.name] = await events(project.name);
-    } catch (e) {
-      console.warn(project.name, e.message);
-      activity[project.name] = old.activity?.[project.name] || [];
+  const activity = keepCachedActivity ? old.activity : {};
+  if (!keepCachedActivity) {
+    for (const project of projects) {
+      try {
+        activity[project.name] = await events(project.name, warnLimit);
+      } catch (e) {
+        console.warn(project.name, e.message);
+        activity[project.name] = old.activity?.[project.name] || [];
+      }
     }
   }
   writeFileSync(

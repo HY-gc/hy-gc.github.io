@@ -17,7 +17,12 @@ const { html, headings } = renderMarkdown(note.body);
 const author = authors.find((a) => a.id === note.author)!;
 ---
 
-<Layout type="article" title={note.title} description={note.summary} image={note.cover}>
+<Layout
+  type="article"
+  title={note.title}
+  description={note.summary}
+  image={note.cover}
+>
   <div class="progress" aria-hidden="true"></div>
   <article class="reading">
     <a href="/blog/">← 社员博客</a>
@@ -60,11 +65,11 @@ const author = authors.find((a) => a.id === note.author)!;
     left: 0;
     height: 3px;
     z-index: 20;
-    background: #77bcff;
+    background: var(--blog-link);
   }
   .toc {
-    border-left: 2px solid #444;
-    padding-left: 20px;
+    border-left: 2px solid var(--line-strong);
+    padding-left: var(--space-20);
   }
   .toc summary {
     padding: 0;
@@ -75,32 +80,32 @@ const author = authors.find((a) => a.id === note.author)!;
   }
   .toc a {
     display: block;
-    color: #aaa;
-    margin-top: 10px;
+    color: var(--muted);
+    margin-top: var(--space-10);
   }
   .prose {
-    margin-bottom: 50px;
+    margin-bottom: var(--space-48);
     overflow-wrap: anywhere;
   }
   .prose :global(h2),
   .prose :global(h3) {
-    margin: 44px 0 12px;
+    margin: var(--space-44) 0 var(--space-12);
     scroll-margin-top: 30px;
     font-size: 25px;
   }
   .prose :global(a) {
-    color: #72b6ff;
+    color: var(--blog-link);
   }
   .prose :global(pre) {
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     overflow: auto;
-    padding: 26px 18px;
+    padding: var(--space-24) var(--space-16);
     line-height: 1.7;
   }
   .prose :global(ul),
   .prose :global(ol) {
     list-style: revert;
-    padding-left: 25px;
+    padding-left: var(--space-24);
   }
   .prose :global(.codebox) {
     position: relative;
@@ -110,10 +115,10 @@ const author = authors.find((a) => a.id === note.author)!;
     right: 10px;
     top: 6px;
     font: 12px Geist;
-    color: #aaa;
-    background: #24292e;
-    padding: 4px 8px;
-    border-radius: 6px;
+    color: var(--muted);
+    background: var(--hover);
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
   }
   .prose :global(.katex-display) {
     overflow-x: auto;

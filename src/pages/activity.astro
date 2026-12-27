@@ -1,20 +1,8 @@
 ---
 import Layout from "../components/Layout.astro";
-import { posts, authors, people } from "../lib/site";
-import { read } from "../../scripts/sync.mjs";
-type Event = {
-  kind: string;
-  title: string;
-  actor: string;
-  date: string;
-  repo: string;
-  url: string;
-};
-const git: Event[] = Object.values<Event[]>(
-  read(".cache/site.json", {}).activity ?? {},
-).flat();
-const day = (date: string) =>
-  new Date(Date.parse(date) + 28800000).toISOString().slice(0, 10);
+import { posts, authors, people, cache } from "../lib/site";
+import { beijingDay as day } from "../lib/date";
+const git = Object.values(cache.activity).flat();
 const all = [
   ...git,
   ...posts.map((p) => ({
@@ -60,9 +48,13 @@ const recent = all.filter(
         <i
           title={date + " · " + (totals.get(date) || 0) + " 条活动"}
           style={{
-            background: ["#191919", "#224462", "#3672ae", "#56a6f4", "#aedcff"][
-              Math.min(4, totals.get(date) || 0)
-            ],
+            background: [
+              "var(--tile)",
+              "var(--activity-1)",
+              "var(--activity-2)",
+              "var(--activity-3)",
+              "var(--activity-4)",
+            ][Math.min(4, totals.get(date) || 0)],
           }}
         />
       ))}
@@ -149,7 +141,7 @@ const recent = all.filter(
 </script>
 <style>
   .filters {
-    margin-bottom: 18px;
+    margin-bottom: var(--space-16);
     justify-content: flex-start;
   }
   .filters span {
@@ -157,51 +149,51 @@ const recent = all.filter(
     font-size: 14px;
   }
   .heat {
-    border: 1px solid #292929;
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 36px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-24);
+    margin-bottom: var(--space-36);
   }
   .weeks {
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(7, auto);
-    gap: clamp(2px, 0.35vw, 5px);
-    margin: 20px 0;
+    gap: clamp(2px, 0.35vw, var(--space-4));
+    margin: var(--space-20) 0;
   }
   i {
     aspect-ratio: 1;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
   #stream a:not([hidden]) {
     display: grid;
     grid-template-columns: 125px 65px 1fr;
-    padding: 22px 0;
-    border-top: 1px solid #242424;
+    padding: var(--space-20) 0;
+    border-top: 1px solid var(--line);
     overflow-wrap: anywhere;
     font-size: 17px;
   }
   #stream a:hover {
-    color: #84bfff;
+    color: var(--activity-link);
   }
   small,
   p {
-    color: #999;
+    color: var(--muted);
   }
   #stream p {
     font-size: 13px;
-    margin-top: 6px;
+    margin-top: var(--space-6);
   }
   #stream small {
-    color: #87baf3;
+    color: var(--activity-link);
     line-height: 2;
   }
   .bar {
     flex-wrap: wrap;
   }
-  @media (max-width: 650px) {
+  @media (max-width: 760px) {
     .heat {
-      padding: 12px;
+      padding: var(--space-12);
     }
     .bar span {
       font-size: 12px;
@@ -213,7 +205,7 @@ const recent = all.filter(
       grid-column: 1/-1;
     }
     .pills button {
-      padding: 0 12px;
+      padding: 0 var(--space-12);
     }
     .bar .btn {
       font-size: 13px;

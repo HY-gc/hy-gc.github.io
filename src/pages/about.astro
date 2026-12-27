@@ -18,10 +18,7 @@ const faq = [
     "你们是学校官方社团吗？",
     "我们是学生自发组织的独立技术社区，与学校及教育集团没有隶属或合作关系。",
   ],
-  [
-    "Tab 还是 Space？",
-    "在别人的仓库里听 .editorconfig 的。在自己的仓库里呢？",
-  ],
+  ["Tab 还是 Space？", "在别人的仓库里听 .editorconfig 的。在自己的仓库里呢？"],
 ];
 
 const ROW = 88;
@@ -45,25 +42,37 @@ const graphH = (history.length - 1) * ROW + 40;
 
 <Layout title="关于我们">
   <div class="lead">
-    <div class="backdrop" aria-hidden="true">
+    <div class="board-art backdrop" aria-hidden="true">
       <img src="/git-board.webp" alt="" />
     </div>
     <div class="eyebrow">关于 HY-gc</div>
     <h1>
-      <span class="line"><span>一群高中生，</span></span>
-      <span class="line dim"><span>和一些不切实际的想法。</span></span>
+      <span class="line">
+        <span>一群高中生，</span>
+      </span>
+      <span class="line dim">
+        <span>和一些不切实际的想法。</span>
+      </span>
     </h1>
     <p class="lede">
-      HY-gc 是合肥一中的学生技术社区，由学生自发组织、独立运作。放学后我们写点小工具，维护各自的博客，互相看代码，偶尔也为 Tab 还是 Space 争论很久。
+      HY-gc
+      是合肥一中的学生技术社区，由学生自发组织、独立运作。放学后我们写点小工具，维护各自的博客，互相看代码，偶尔也为
+      Tab 还是 Space 争论很久。
     </p>
     <div class="jump">
-      <a class="btn white" href="#join">加入我们 ↓</a>
+      <a class="btn white" href="#join">
+        加入我们 ↓
+      </a>
       <a href="#log">社团动态 ↓</a>
     </div>
   </div>
 
   <div class="part split">
-    <h2>放学后，<br />我们在做什么</h2>
+    <h2>
+      放学后，
+      <br />
+      我们在做什么
+    </h2>
     <div class="rows">
       {doing.map(([title, desc, href]) => (
         <a href={href}>
@@ -157,69 +166,59 @@ const graphH = (history.length - 1) * ROW + 40;
     <div>
       <p class="closing">下一次提交，由你来完成。</p>
       <p>
-        在合肥一中读书，对写代码、做设计或者折腾东西感兴趣，都可以来。刚开始只会 Hello World 也没关系。
+        在合肥一中读书，对写代码、做设计或者折腾东西感兴趣，都可以来。刚开始只会
+        Hello World 也没关系。
       </p>
       <p>
-        平时直接找社员聊；线上可以到 GitHub 提 Issue，或者直接发起你的第一个 PR。
+        平时直接找社员聊；线上可以到 GitHub 提 Issue，或者直接发起你的第一个
+        PR。
       </p>
       <div class="jump">
-        <a class="btn white" href="/members/">认识社员 →</a>
-        <a class="btn" href="https://github.com/HY-gc">GitHub ↗</a>
+        <a class="btn white" href="/members/">
+          认识社员 →
+        </a>
+        <a class="btn" href="https://github.com/HY-gc">
+          GitHub ↗
+        </a>
       </div>
     </div>
   </div>
 </Layout>
 
 <style>
-  :global(body:has(.lead)) {
-    overflow-x: clip;
-  }
   .eyebrow,
   code,
   small {
-    color: #909eae;
+    color: var(--muted);
     font: 14px monospace;
   }
-  :global(main:has(.lead)) { isolation: isolate; }
+  :global(main:has(.lead)) {
+    isolation: isolate;
+  }
   .lead {
     position: relative;
-    padding-bottom: clamp(40px, 6vw, 72px);
+    padding-bottom: clamp(var(--space-40), 6vw, var(--space-72));
   }
   .backdrop {
-    position: absolute;
-    z-index: -2;
     top: calc(-1 * clamp(56px, 9vw, 130px));
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100vw;
     height: min(720px, 100svh);
-    overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(180deg, #000 55%, transparent 97%);
-  }
-  .backdrop img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 68% 42%;
-    opacity: 0.55;
-  }
-  .backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
+    mask-image: linear-gradient(180deg, var(--bg) 55%, transparent 97%);
+    --board-overlay:
       linear-gradient(
         90deg,
-        #000 6%,
+        var(--bg) 6%,
         rgb(0 0 0 / 80%) 34%,
         rgb(0 0 0 / 22%) 66%,
         transparent 92%
       ),
-      linear-gradient(180deg, transparent 42%, #000 97%);
+      linear-gradient(180deg, transparent 42%, var(--bg) 97%);
+  }
+  .backdrop img {
+    object-position: 68% 42%;
+    opacity: 0.55;
   }
   h1 {
-    margin: 20px 0 26px;
+    margin: var(--space-20) 0 var(--space-24);
     line-height: 1.3;
   }
   .line {
@@ -232,33 +231,33 @@ const graphH = (history.length - 1) * ROW + 40;
     display: inline-block;
   }
   .dim > span {
-    color: #aaa;
+    color: var(--muted);
   }
   .lede {
     max-width: 620px;
     font-size: 18px;
     line-height: 1.9;
-    color: #bbb;
-    margin: 0 0 30px;
+    color: var(--secondary);
+    margin: 0 0 var(--space-28);
   }
   .jump {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: var(--space-20);
     flex-wrap: wrap;
   }
   .jump a:not(.btn) {
-    color: #bbb;
+    color: var(--secondary);
   }
   .part {
-    border-top: 1px solid #262626;
-    padding: 56px 0;
+    border-top: 1px solid var(--line);
+    padding: var(--space-56) 0;
     scroll-margin: 12px;
   }
   .part.split {
     display: grid;
     grid-template-columns: 240px 1fr;
-    gap: 40px;
+    gap: var(--space-40);
     align-items: start;
   }
   h2 {
@@ -268,14 +267,14 @@ const graphH = (history.length - 1) * ROW + 40;
   .rows a {
     display: grid;
     grid-template-columns: 110px 1fr auto;
-    gap: 16px;
+    gap: var(--space-16);
     align-items: baseline;
-    padding: 20px 0;
-    border-top: 1px solid #222;
+    padding: var(--space-20) 0;
+    border-top: 1px solid var(--hover);
     transition: color 0.2s;
   }
   .rows a:first-child {
-    padding-top: 4px;
+    padding-top: var(--space-4);
     border-top: none;
   }
   .rows a:last-child {
@@ -284,41 +283,41 @@ const graphH = (history.length - 1) * ROW + 40;
   .rows strong {
     font-size: 18px;
     font-weight: 550;
-    color: #eee;
+    color: var(--text);
   }
   .rows span {
-    color: #999;
+    color: var(--muted);
     line-height: 1.7;
   }
   .rows i {
     font-style: normal;
-    color: #666;
+    color: var(--dim);
     transition: color 0.2s;
   }
   .rows a:hover strong,
   .rows a:hover i {
-    color: #ff7a4d;
+    color: var(--accent);
   }
   .people {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-    gap: 12px;
+    gap: var(--space-12);
   }
   .people a {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 16px;
-    border: 1px solid #262626;
-    border-radius: 14px;
-    background: #0a0a0a;
+    gap: var(--space-14);
+    padding: var(--space-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
     transition: border-color 0.2s;
   }
   .people a:hover {
-    border-color: #666;
+    border-color: var(--dim);
   }
   .people img {
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     flex: none;
   }
   .people strong {
@@ -327,14 +326,14 @@ const graphH = (history.length - 1) * ROW + 40;
   }
   .people p {
     font-size: 13px;
-    color: #999;
-    margin: 4px 0 0;
+    color: var(--muted);
+    margin: var(--space-4) 0 0;
   }
   .people .vacant {
     justify-content: center;
     border-style: dashed;
     background: none;
-    color: #aaa;
+    color: var(--muted);
     font-size: 15px;
   }
   .vacant span {
@@ -353,21 +352,21 @@ const graphH = (history.length - 1) * ROW + 40;
   }
   .graph path {
     fill: none;
-    stroke: #3a3a3a;
+    stroke: var(--line-strong);
     stroke-width: 2;
     stroke-linecap: round;
   }
   .graph .node {
-    fill: #000;
-    stroke: #666;
+    fill: var(--bg);
+    stroke: var(--dim);
     stroke-width: 2;
   }
   .graph .head .node {
-    fill: #ff602d;
-    stroke: #ff602d;
+    fill: var(--accent);
+    stroke: var(--accent);
   }
   .graph .halo {
-    fill: #ff602d;
+    fill: var(--accent);
     opacity: 0.16;
   }
   ol {
@@ -377,7 +376,7 @@ const graphH = (history.length - 1) * ROW + 40;
   }
   li {
     height: 88px;
-    padding-left: 56px;
+    padding-left: var(--space-56);
   }
   li:last-child {
     height: auto;
@@ -386,41 +385,41 @@ const graphH = (history.length - 1) * ROW + 40;
   .meta {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-10);
     height: 20px;
   }
   .meta time {
-    color: #999;
+    color: var(--muted);
     font: 13px/20px monospace;
   }
   .meta code {
     font: 13px/20px monospace;
   }
   .meta small {
-    color: #ff7a4d;
+    color: var(--accent);
     font: 13px/20px monospace;
   }
   li a,
   li > span {
     display: block;
-    margin-top: 8px;
+    margin-top: var(--space-8);
     font-size: 18px;
     line-height: 1.4;
   }
   li a:hover {
-    color: #ff7a4d;
+    color: var(--accent);
   }
   .faq details {
-    border-bottom: 1px solid #242424;
+    border-bottom: 1px solid var(--line);
   }
   .faq details:first-child {
-    border-top: 1px solid #242424;
+    border-top: 1px solid var(--line);
   }
   .faq summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 0;
+    padding: var(--space-16) 0;
     cursor: pointer;
     font-size: 17px;
     list-style: none;
@@ -433,35 +432,35 @@ const graphH = (history.length - 1) * ROW + 40;
   }
   .faq summary::after {
     content: "+";
-    color: #999;
+    color: var(--muted);
     font: 22px monospace;
   }
   .faq details[open] summary::after {
     content: "−";
   }
   .faq p {
-    color: #aaa;
+    color: var(--muted);
     line-height: 1.85;
-    margin: 0 0 18px;
+    margin: 0 0 var(--space-16);
   }
   .faq .more {
     display: inline-block;
-    color: #bbb;
-    margin-bottom: 18px;
+    color: var(--secondary);
+    margin-bottom: var(--space-16);
   }
   #join .closing {
     font-size: 22px;
-    color: #eee;
-    margin: 0 0 18px;
+    color: var(--text);
+    margin: 0 0 var(--space-16);
   }
   #join p:not(.closing) {
-    color: #aaa;
+    color: var(--muted);
     line-height: 1.85;
-    margin: 0 0 14px;
+    margin: 0 0 var(--space-14);
     max-width: 560px;
   }
   #join .jump {
-    margin-top: 26px;
+    margin-top: var(--space-24);
   }
   @media (prefers-reduced-motion: no-preference) {
     .line > span {
@@ -495,32 +494,32 @@ const graphH = (history.length - 1) * ROW + 40;
       object-position: 72% 42%;
       opacity: 0.4;
     }
-    .backdrop::after {
-      background:
+    .backdrop {
+      --board-overlay:
         linear-gradient(
           90deg,
-          #000 10%,
+          var(--bg) 10%,
           rgb(0 0 0 / 85%) 52%,
           rgb(0 0 0 / 35%) 100%
         ),
-        linear-gradient(180deg, transparent 40%, #000 95%);
+        linear-gradient(180deg, transparent 40%, var(--bg) 95%);
     }
     .part.split {
       display: block;
     }
     .part.split h2 {
-      margin-bottom: 22px;
+      margin-bottom: var(--space-20);
     }
     .part.split > div > h2 + code {
       display: inline-block;
-      margin-bottom: 20px;
+      margin-bottom: var(--space-20);
     }
     .part {
-      padding: 40px 0;
+      padding: var(--space-40) 0;
     }
     .rows a {
       grid-template-columns: 1fr auto;
-      gap: 6px 12px;
+      gap: var(--space-6) var(--space-12);
     }
     .rows span {
       grid-column: 1 / -1;

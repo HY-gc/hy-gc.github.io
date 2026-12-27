@@ -15,3 +15,6 @@ dist/
 /geist.woff2
 /Geist-LICENSE.txt
 /org-profile/
+
+# Local OneBot share previews
+/share/

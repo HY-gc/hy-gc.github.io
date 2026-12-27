@@ -1,4 +1,4 @@
-import { members, read } from "../../scripts/sync.mjs";
+import { members, readCache } from "../../scripts/sync.mjs";
 import config from "../../data/members.json";
 import { notes } from "./notes";
 import fallback from "../../data/projects.json";
@@ -13,11 +13,7 @@ export type Post = {
   minutes?: number;
   pinned?: boolean;
 };
-type Cache = {
-  projects: typeof fallback;
-  feeds: Record<string, { source: string; items: Post[] }>;
-};
-const cache: Cache = read(".cache/site.json", { projects: [], feeds: {} });
+export const cache = readCache();
 export const projects = cache.projects.length ? cache.projects : fallback;
 export const people = members.parse(config);
 export const club = {
@@ -39,9 +35,12 @@ const local = notes.map((n) => ({
   pinned: n.pinned,
   minutes: n.minutes,
 }));
-const remote = people.flatMap((m) =>
-  m.rss && cache.feeds[m.id]?.source === m.rss ? cache.feeds[m.id].items : [],
-);
+const remote = people.flatMap((m) => {
+  const feed = cache.feeds[m.id];
+  return m.rss && feed?.source === m.rss
+    ? feed.items.filter((p) => p.author === m.id)
+    : [];
+});
 export const posts: Post[] = Array.from(
   new Map([...local, ...remote].map((p) => [p.link, p])).values(),
 ).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));

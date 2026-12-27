@@ -9,7 +9,7 @@ const { person: m } = Astro.props;
 <img src={m.avatar} alt="" width="104" height="104" />
 <style>
   img {
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     width: var(--avatar, 76px);
     aspect-ratio: 1;
     object-fit: cover;

@@ -287,18 +287,15 @@ const catalog = [
     overflow: hidden;
   }
   #palette {
-    --line: #2c2c2c;
-    --muted: #a1a1a1;
-    --accent: #ff844e;
     width: min(600px, calc(100vw - 28px));
     max-width: none;
     margin: min(16dvh, 160px) auto auto;
     max-height: 78dvh;
     padding: 0;
-    border: 1px solid #393939;
-    border-radius: 18px;
-    background: #101010;
-    color: #ededed;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    color: var(--text);
     box-shadow:
       0 24px 100px #000b,
       inset 0 1px #ffffff08;
@@ -319,11 +316,11 @@ const catalog = [
       align-items: center;
     }
     & .query {
-      padding: 0 20px;
-      gap: 14px;
+      padding: 0 var(--space-20);
+      gap: var(--space-14);
       min-height: 68px;
       border-bottom: 1px solid var(--line);
-      color: #aaa;
+      color: var(--muted);
     }
     & .query:focus-within svg {
       color: var(--accent);
@@ -334,44 +331,44 @@ const catalog = [
       font: inherit;
       font-size: 17px;
       outline: none;
-      color: white;
+      color: var(--bright);
       caret-color: var(--accent);
     }
     & input::placeholder {
-      color: #999;
+      color: var(--muted);
     }
     & button {
-      padding: 6px 0;
+      padding: var(--space-6) 0;
     }
     & button:hover kbd {
-      background: #303030;
+      background: var(--line-strong);
     }
     & button span {
       display: none;
     }
     & .caption {
-      padding: 17px 22px 9px;
+      padding: var(--space-16) var(--space-20) var(--space-8);
       color: var(--muted);
       font-size: 13px;
     }
     & #matches {
       overflow: auto;
       overscroll-behavior: contain;
-      padding: 0 9px 10px;
+      padding: 0 var(--space-8) var(--space-10);
       scrollbar-width: thin;
-      scrollbar-color: #444 transparent;
+      scrollbar-color: var(--line-strong) transparent;
     }
     & a {
-      gap: 13px;
-      padding: 10px 13px;
+      gap: var(--space-12);
+      padding: var(--space-10) var(--space-12);
       min-height: 44px;
-      border-radius: 9px;
-      color: #bbb;
+      border-radius: var(--radius-md);
+      color: var(--secondary);
       font-size: 14px;
     }
     & a[aria-selected="true"] {
-      background: #242424;
-      color: white;
+      background: var(--line);
+      color: var(--bright);
     }
     & a svg {
       width: 18px;
@@ -395,7 +392,7 @@ const catalog = [
       text-overflow: ellipsis;
     }
     & strong {
-      color: #ededed;
+      color: var(--text);
       font-weight: 500;
       font-size: 15px;
     }
@@ -406,29 +403,29 @@ const catalog = [
     }
     & code {
       margin-left: auto;
-      color: #999;
+      color: var(--muted);
       font: 12px monospace;
     }
     & em {
       flex: none;
       font-size: 12px;
       font-style: normal;
-      color: #bbb;
-      border: 1px solid #383838;
-      border-radius: 5px;
-      padding: 3px 6px;
+      color: var(--secondary);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px var(--space-6);
     }
     & .hint {
       border-top: 1px solid var(--line);
-      gap: 7px;
-      padding: 12px 21px;
+      gap: var(--space-6);
+      padding: var(--space-12) var(--space-20);
       color: var(--muted);
       font-size: 12px;
-      background: #0c0c0c;
+      background: var(--surface);
     }
     & .hint span {
-      gap: 5px;
-      margin-left: 10px;
+      gap: var(--space-4);
+      margin-left: var(--space-10);
     }
     & .hint span:first-of-type {
       margin-left: auto;
@@ -437,10 +434,10 @@ const catalog = [
       line-height: 18px;
       text-align: center;
       min-width: 21px;
-      background: #1d1d1d;
+      background: var(--hover);
     }
   }
-  @media (max-width: 600px), (max-height: 540px) {
+  @media (max-width: 760px), (max-height: 540px) {
     #palette {
       margin-top: 4dvh;
       max-height: 90dvh;
@@ -454,15 +451,15 @@ const catalog = [
       }
       & .query {
         min-height: 58px;
-        padding: 0 15px;
-        gap: 10px;
+        padding: 0 var(--space-14);
+        gap: var(--space-10);
       }
       & input {
         font-size: 16px;
       }
       & a {
-        padding: 11px 9px;
-        gap: 10px;
+        padding: var(--space-10) var(--space-8);
+        gap: var(--space-10);
       }
     }
   }
