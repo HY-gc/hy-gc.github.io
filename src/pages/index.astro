@@ -1,7 +1,9 @@
 ---
 import BrandStrip from "../components/BrandStrip.astro";
 import Layout from "../components/Layout.astro";
-import { posts } from "../lib/site";
+import { club, posts } from "../lib/site";
+
+const latest = posts.filter((post) => post.author === club.id).slice(0, 3);
 ---
 
 <Layout>
@@ -42,7 +44,7 @@ import { posts } from "../lib/site";
   <section slot="below">
     <h2>最新文章</h2>
     <div>
-      {posts.slice(0, 3).map((post) => (
+      {latest.map((post) => (
         <a class="entry" href={post.link}>
           {post.title}
           <span>↗</span>
